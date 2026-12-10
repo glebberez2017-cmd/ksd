@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Ksd.DAL.Entities
+{
+   public class TransportType
+    {
+        public short Id { get; set; }
+        public string Name { get; set; } = "";
+        public string? Description { get; set; }
+
+        public ICollection<Transport> Transports { get; set; } = new List<Transport>();
+    }
+}
