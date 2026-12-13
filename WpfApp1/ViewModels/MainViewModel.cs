@@ -1,9 +1,12 @@
-﻿using Ksd.PL.Infrastructure;
+﻿using Ksd.BLL.Services;
+using Ksd.PL.Infrastructure;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using WpfApp1;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ksd.PL.ViewModels
 {
@@ -13,11 +16,11 @@ namespace Ksd.PL.ViewModels
 
         public MainViewModel()
         {
-            ShowClientCommand = new RelayCommand(_ => CurrentPage = new ClientViewModel());
+            ShowClientCommand = new RelayCommand(_=>ShowClient());
             ShowCourierCommand = new RelayCommand(_ => CurrentPage = new CourierViewModel());
             ShowOperatorCommand = new RelayCommand(_ => CurrentPage = new OperatorViewModel());
             ShowAdminCommand = new RelayCommand(_ => CurrentPage = new AdminViewModel());
-            CurrentPage = new ClientViewModel();
+            ShowClient();
         }
 
         public string UserName => AppSession.Current?.FullName ?? "";
@@ -32,5 +35,11 @@ namespace Ksd.PL.ViewModels
         public RelayCommand ShowCourierCommand { get; }
         public RelayCommand ShowOperatorCommand { get; }
         public RelayCommand ShowAdminCommand { get; }
+
+        private void ShowClient()
+        {
+            var orders = App.Services.GetRequiredService<OrderService>();
+            CurrentPage = new OrderHistoryViewModel(orders);
+        }
     }
 }

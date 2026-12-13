@@ -17,6 +17,9 @@
         <DataTemplate DataType="{x:Type vm:AdminViewModel}">
             <views:AdminView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OrderHistoryViewModel}">
+            <views:OrderHistoryView/>
+        </DataTemplate>
     </Window.Resources>
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">

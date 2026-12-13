@@ -16,6 +16,7 @@ namespace Ksd.BLL.DependencyInjection
             services.AddSingleton(DbContextFactory.Create(connectionString));
             services.AddSingleton<IUnitOfWork, UnitOfWork>();
             services.AddSingleton<AuthService>();
+            services.AddSingleton<OrderService>();
             return services;
         }
     }
