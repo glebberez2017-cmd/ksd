@@ -9,7 +9,7 @@ namespace Ksd.DAL.Repositories.Interfaces
 {
     public interface IUserRepository
     {
-        User GetByLogin(string login);
+        User? GetByLogin(string login);
         User GetById(long id);
         List<User> GetAll();
         void Add(User user);

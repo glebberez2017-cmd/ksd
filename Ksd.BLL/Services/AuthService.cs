@@ -40,7 +40,7 @@ namespace Ksd.BLL.Services
 
             if (_uow.Users.GetByLogin(dto.Login.Trim()) != null) return "Такой логин уже занят";
 
-            var role = _uow.Users.GetRoleByCode("client");
+            var role = _uow.Users.GetRoleByCode("Client");
             if (role == null) return "В базе нет роли Client.";
 
             var user = new User

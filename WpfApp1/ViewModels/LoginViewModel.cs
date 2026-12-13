@@ -35,7 +35,7 @@ namespace Ksd.PL.ViewModels
         public string Address { get => _address; set => Set(ref _address, value); }
         public string Error { get => _error; set => Set(ref _error, value); }
 
-        public bool IsRegisterNode
+        public bool IsRegisterMode
         {
             get => _isRegisterMode;
             set
@@ -45,7 +45,7 @@ namespace Ksd.PL.ViewModels
             }
         }
 
-        public string RegisterButtonText => IsRegisterNode ? "Создать аккаунт" : "Зарегистрироваться";
+        public string RegisterButtonText => IsRegisterMode ? "Создать аккаунт" : "Зарегистрироваться";
 
         public RelayCommand LoginCommand { get; }
         public RelayCommand RegisterCommand { get; }
@@ -72,12 +72,13 @@ namespace Ksd.PL.ViewModels
 
         private void Register()
         {
-            if (!IsRegisterNode)
+            if (!IsRegisterMode)
             {
-                IsRegisterNode = true;
+                IsRegisterMode = true;
                 Error = "";
                 return;
             }
+
             try
             {
                 var message = _auth.Register(new RegisterDto
@@ -87,7 +88,7 @@ namespace Ksd.PL.ViewModels
                     FullName = FullName,
                     Phone = Phone,
                     Email = Email,
-                    Address = Address,
+                    Address = Address
                 });
 
                 if (message != null)
@@ -96,9 +97,12 @@ namespace Ksd.PL.ViewModels
                     return;
                 }
 
-                var user = _auth.Login(Login, Password);
-                if (user != null)
-                    LoggedIn?.Invoke(user);
+                Error = "";
+                IsRegisterMode = false;
+                FullName = "";
+                Phone = "";
+                Email = "";
+                Address = "";
             }
             catch (Exception ex)
             {
