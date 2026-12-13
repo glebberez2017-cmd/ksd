@@ -1,7 +1,7 @@
-﻿<Window x:Class="WpfApp1.ClientWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="КСД - Оформление заказа" Height="800" Width="1150" WindowStartupLocation="CenterScreen" Background="#F4F6F7">
+﻿<UserControl x:Class="WpfApp1.Views.ClientView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F6F7">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -16,7 +16,6 @@
                 <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ЛЕВАЯ ЧАСТЬ: Ввод данных -->
             <Border Grid.Column="0" Background="White" Padding="20" CornerRadius="8" BorderBrush="#D5D8DC" BorderThickness="1" Margin="0,0,20,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
@@ -36,17 +35,12 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="2*"/>
-                                        <!-- Дата -->
                                         <ColumnDefinition Width="1*"/>
-                                        <!-- Часы -->
                                         <ColumnDefinition Width="1*"/>
-                                        <!-- Минуты -->
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- Выбор даты -->
                                     <DatePicker Grid.Column="0" Height="35" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
 
-                                    <!-- Выбор часов -->
                                     <ComboBox Grid.Column="1" Height="35" Margin="0,0,10,0" VerticalContentAlignment="Center">
                                         <ComboBoxItem Content="08"/>
                                         <ComboBoxItem Content="09"/>
@@ -63,7 +57,6 @@
                                         <ComboBoxItem Content="20"/>
                                     </ComboBox>
 
-                                    <!-- Выбор минут -->
                                     <ComboBox Grid.Column="2" Height="35" VerticalContentAlignment="Center">
                                         <ComboBoxItem Content="00"/>
                                         <ComboBoxItem Content="15"/>
@@ -114,7 +107,6 @@
                 </ScrollViewer>
             </Border>
 
-            <!-- ПРАВАЯ ЧАСТЬ: Корзина и Детализация счета -->
             <Border Grid.Column="1" Background="White" Padding="20" CornerRadius="8" BorderBrush="#D5D8DC" BorderThickness="1">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -125,7 +117,6 @@
 
                     <TextBlock Grid.Row="0" Text="Ваш заказ" FontSize="18" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,0,15"/>
 
-                    <!-- Таблица позиций -->
                     <DataGrid Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" BorderBrush="#BDC3C7" BorderThickness="1">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Название" Width="*"/>
@@ -134,7 +125,6 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <!-- Детализация и итоговая сумма -->
                     <StackPanel Grid.Row="2" Margin="0,20,0,0">
                         <Separator Margin="0,0,0,15"/>
 
@@ -170,4 +160,4 @@
             </Border>
         </Grid>
     </Grid>
-</Window>
+</UserControl>
