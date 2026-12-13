@@ -7,21 +7,23 @@ using Ksd.BLL.DTO;
 using Ksd.DAL;
 using Ksd.DAL.Entities;
 
-namespace Ksd.BLL
+namespace Ksd.BLL.Services
 {
     public class AuthService
     {
         private readonly IUnitOfWork _uow;
 
-        public AuthService(IUnitOfWork uow) {   
-        _uow = uow;
+        public AuthService(IUnitOfWork uow)
+        {
+            _uow = uow;
         }
 
-        public LoginResultDto? Login(string login, string password) {
+        public LoginResultDto? Login(string login, string password)
+        {
             if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password)) return null;
 
             var user = _uow.Users.GetByLogin(login.Trim());
-            if(user == null || !user.Active || user.Password!=password) return null;
+            if (user == null || !user.Active || user.Password != password) return null;
 
             return new LoginResultDto
             {
@@ -32,7 +34,8 @@ namespace Ksd.BLL
             };
         }
 
-        public string? Register(RegisterDto dto) {
+        public string? Register(RegisterDto dto)
+        {
             if (string.IsNullOrWhiteSpace(dto.Login) || string.IsNullOrWhiteSpace(dto.Password) || string.IsNullOrWhiteSpace(dto.FullName)) return "Заполните логин, пароль и ФИО.";
 
             if (_uow.Users.GetByLogin(dto.Login.Trim()) != null) return "Такой логин уже занят";
