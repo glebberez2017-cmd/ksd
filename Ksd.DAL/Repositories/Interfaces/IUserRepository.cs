@@ -14,5 +14,7 @@ namespace Ksd.DAL.Repositories.Interfaces
         List<User> GetAll();
         void Add(User user);
 
+        Role? GetRoleByCode(string code);
+
     }
 }
