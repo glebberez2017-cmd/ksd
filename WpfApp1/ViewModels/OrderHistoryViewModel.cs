@@ -12,16 +12,18 @@ namespace Ksd.PL.ViewModels
 {
     public class OrderHistoryViewModel : ViewModelBase
     {
+        private readonly Action _create;
         private readonly OrderService _orders;
         private OrderListItemDto _selected;
         private string _error = "";
 
-        public OrderHistoryViewModel(OrderService orders)
+        public OrderHistoryViewModel(OrderService orders, Action create)
         {
 
             _orders = orders;
+            _create = create;
             Orders = new ObservableCollection<OrderListItemDto>();
-            CreateCommand = new RelayCommand(_ => { });
+            CreateCommand = new RelayCommand(_ => _create());
             OpenCommand = new RelayCommand(_ => { }, _ => Selected != null);
             CancelCommand = new RelayCommand(_ => Cancel(), _ => Selected?.CanCancel == true);
             Load();

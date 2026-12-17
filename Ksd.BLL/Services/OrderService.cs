@@ -22,7 +22,7 @@ namespace Ksd.BLL.Services
             return _uow.Orders.GetByClient(clientId).Select(order => new OrderListItemDto
             {
                 Id = order.Id,
-                CreatedAt = order.CreatedAt,
+                CreatedAt = order.CreatedAt.ToLocalTime(),
                 StatusName = order.Status.Name,
                 DeliveryAddress = order.DeliveryAddress ?? "",
                 TotalSum = order.TotalSum,
@@ -44,6 +44,81 @@ namespace Ksd.BLL.Services
                 return "В базе нет статуса отмены";
 
             order.Status = status;
+            _uow.SaveChanges();
+            return null;
+        }
+
+        public List<CargoTypeDto> GetCargoTypes()
+        {
+            return _uow.CargoTypes.GetAll().Select(c=> new CargoTypeDto { Id = c.Id, Name = c.Name, Markup=c.Markup }).ToList();
+        }
+
+        public decimal GetDiscountPercent(long clientId)
+        {
+            return _uow.Clients.GetById(clientId)?.DiscountPercent ?? 0;
+        }
+
+        public decimal GetKmRate()
+        {
+            return _uow.Settings.GetKmRate();
+        }
+
+        public string? Create(long clientId, CreateOrderDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.PickupAddress) || string.IsNullOrWhiteSpace(dto.DeliveryAddress))
+                return "Укажите адрес забора и адрес доставки";
+
+            if (dto.Lines.Count == 0)
+                return "Добавьте хотя бы один груз";
+
+            var client=_uow.Clients.GetById(clientId);
+            if (client == null)
+                return "Клиент не найден";
+
+            var status = _uow.OrderStatuses.GetByCode("new");
+            if (status == null)
+                return "В базе нет статуса new.";
+
+            var kmRate=_uow.Settings.GetKmRate();
+            decimal markupTotal = 0;
+            var order = new Ksd.DAL.Entities.Order
+            {
+                ClientId = clientId,
+                Status = status,
+                PickupAddress = dto.PickupAddress.Trim(),
+                DeliveryAddress = dto.DeliveryAddress.Trim(),
+                DesiredTime = dto.DesiredTime?.ToUniversalTime(),
+                DistanceKm = dto.DistanceKm,
+                Comment = dto.Comment,
+                DiscountPercent = client.DiscountPercent,
+                CreatedAt = DateTime.UtcNow,
+                Lines = new List<Ksd.DAL.Entities.OrderLine>()
+            };
+
+            foreach (var line in dto.Lines)
+            {
+                var type=_uow.CargoTypes.GetById(line.CargoTypeId);
+                if (type == null)
+                    return "Не найден тип груза";
+
+                var markup=type.Markup*line.Quantity;
+                markupTotal += markup;
+                order.Lines.Add(new Ksd.DAL.Entities.OrderLine
+                {
+                    Name= line.Name.Trim(),
+                    CargoTypeId=line.CargoTypeId,
+                    Quantity=line.Quantity,
+                    Price=line.Price,
+                    LineSum=line.Price*line.Quantity,
+                    Markup=markup,
+                });
+            }
+            var kmCost = Math.Round(dto.DistanceKm * kmRate, 2);
+            var discount = Math.Round((markupTotal + kmCost) * client.DiscountPercent / 100m, 2);
+            order.Markup = markupTotal;
+            order.TotalSum = Math.Max(0, markupTotal + kmCost - discount);
+
+            _uow.Orders.Add(order);
             _uow.SaveChanges();
             return null;
         }

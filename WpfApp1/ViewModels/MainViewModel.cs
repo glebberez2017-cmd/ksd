@@ -39,7 +39,13 @@ namespace Ksd.PL.ViewModels
         private void ShowClient()
         {
             var orders = App.Services.GetRequiredService<OrderService>();
-            CurrentPage = new OrderHistoryViewModel(orders);
+            CurrentPage = new OrderHistoryViewModel(orders, ShowCreate);
+        }
+        private void ShowCreate()
+        {
+            var orders = App.Services.GetRequiredService<OrderService>();
+            var distance = App.Services.GetRequiredService<IDistanceService>();
+            CurrentPage = new CreateOrderViewModel(orders, distance, ShowClient);
         }
     }
 }

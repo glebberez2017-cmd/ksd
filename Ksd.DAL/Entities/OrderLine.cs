@@ -16,6 +16,7 @@ namespace Ksd.DAL.Entities
         public decimal Price { get; set; }
         public decimal LineSum { get; set; }
         public short CargoTypeId { get; set; }
+        public decimal Markup {  get; set; }
 
         public Order Order { get; set; } = null!;
         public CargoType CargoType { get; set; } = null!;

@@ -21,8 +21,13 @@
                     <StackPanel>
                         <TextBlock Text="1. Детали доставки" FontSize="18" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,0,15"/>
 
+                        <TextBlock Text="Адрес откуда забрать" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                        <TextBox Height="35" Margin="0,0,0,15" VerticalContentAlignment="Center"
+                                 Text="{Binding PickupAddress, UpdateSourceTrigger=LostFocus}"/>
+
                         <TextBlock Text="Адрес доставки" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                        <TextBox Height="35" Margin="0,0,0,15" VerticalContentAlignment="Center"/>
+                        <TextBox Height="35" Margin="0,0,0,15" VerticalContentAlignment="Center"
+                                 Text="{Binding DeliveryAddress, UpdateSourceTrigger=LostFocus}"/>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -39,48 +44,35 @@
                                         <ColumnDefinition Width="1*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <DatePicker Grid.Column="0" Height="35" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
+                                    <DatePicker Grid.Column="0" Height="35" Margin="0,0,10,0"
+                                                SelectedDate="{Binding Date}"/>
 
-                                    <ComboBox Grid.Column="1" Height="35" Margin="0,0,10,0" VerticalContentAlignment="Center">
-                                        <ComboBoxItem Content="08"/>
-                                        <ComboBoxItem Content="09"/>
-                                        <ComboBoxItem Content="10"/>
-                                        <ComboBoxItem Content="11"/>
-                                        <ComboBoxItem Content="12"/>
-                                        <ComboBoxItem Content="13"/>
-                                        <ComboBoxItem Content="14"/>
-                                        <ComboBoxItem Content="15"/>
-                                        <ComboBoxItem Content="16"/>
-                                        <ComboBoxItem Content="17"/>
-                                        <ComboBoxItem Content="18"/>
-                                        <ComboBoxItem Content="19"/>
-                                        <ComboBoxItem Content="20"/>
-                                    </ComboBox>
+                                    <ComboBox Grid.Column="1" Height="35" Margin="0,0,10,0"
+                                              ItemsSource="{Binding Hours}" SelectedItem="{Binding Hour}"/>
 
-                                    <ComboBox Grid.Column="2" Height="35" VerticalContentAlignment="Center">
-                                        <ComboBoxItem Content="00"/>
-                                        <ComboBoxItem Content="15"/>
-                                        <ComboBoxItem Content="30"/>
-                                        <ComboBoxItem Content="45"/>
-                                    </ComboBox>
+                                    <ComboBox Grid.Column="2" Height="35"
+                                              ItemsSource="{Binding Minutes}" SelectedItem="{Binding Minute}"/>
                                 </Grid>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Километраж (км)" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                                <TextBox Height="35" Margin="0,0,0,15" VerticalContentAlignment="Center" Text="10"/>
+                                <TextBlock Text="Километраж" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                                <TextBlock Height="35" FontSize="16" VerticalAlignment="Center"
+                                           Text="{Binding DistanceText}"/>
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Комментарий" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                        <TextBox Height="35" Margin="0,0,0,15" VerticalContentAlignment="Center"/>
+                        <TextBlock Text="Комментарий" FontWeight="SemiBold" Margin="0,15,0,5"/>
+                        <TextBox Height="35" Margin="0,0,0,15" VerticalContentAlignment="Center"
+                                 Text="{Binding Comment, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <Separator Margin="0,10,0,20"/>
 
                         <TextBlock Text="2. Добавление груза" FontSize="18" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,0,15"/>
 
                         <TextBlock Text="Наименование" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                        <TextBox Height="35" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
+                        <TextBox Height="35" Margin="0,0,0,10" VerticalContentAlignment="Center"
+                                 Text="{Binding CargoName, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -90,19 +82,26 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,10,0">
                                 <TextBlock Text="Тип груза" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                                <ComboBox Height="35" Margin="0,0,0,10"/>
+                                <ComboBox Height="35" Margin="0,0,0,10"
+                                          ItemsSource="{Binding CargoTypes}"
+                                          DisplayMemberPath="Name"
+                                          SelectedItem="{Binding SelectedCargoType}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="0,0,10,0">
                                 <TextBlock Text="Кол-во" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                                <TextBox Height="35" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
+                                <TextBox Height="35" Margin="0,0,0,10" VerticalContentAlignment="Center"
+                                         Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Цена (руб)" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                                <TextBox Height="35" Margin="0,0,0,10" VerticalContentAlignment="Center"/>
+                                <TextBox Height="35" Margin="0,0,0,10" VerticalContentAlignment="Center"
+                                         Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                         </Grid>
 
-                        <Button Content="+ Добавить в заказ" Height="40" Background="#3498DB" Foreground="White" BorderThickness="0" FontWeight="Bold" Margin="0,10,0,0"/>
+                        <Button Content="+ Добавить в заказ" Command="{Binding AddLineCommand}"
+                                Height="40" Background="#3498DB" Foreground="White" BorderThickness="0"
+                                FontWeight="Bold" Margin="0,10,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -117,11 +116,12 @@
 
                     <TextBlock Grid.Row="0" Text="Ваш заказ" FontSize="18" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,0,15"/>
 
-                    <DataGrid Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" BorderBrush="#BDC3C7" BorderThickness="1">
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Lines}" AutoGenerateColumns="False" IsReadOnly="True"
+                              BorderBrush="#BDC3C7" BorderThickness="1">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Название" Width="*"/>
-                            <DataGridTextColumn Header="Кол-во" Width="60"/>
-                            <DataGridTextColumn Header="Сумма" Width="80"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="70"/>
+                            <DataGridTextColumn Header="Товар" Binding="{Binding LineSum, StringFormat=N2}" Width="90"/>
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -129,32 +129,35 @@
                         <Separator Margin="0,0,0,15"/>
 
                         <TextBlock Text="Детализация расчета:" FontWeight="Bold" Margin="0,0,0,10" Foreground="#34495E"/>
+                        <TextBlock Text="{Binding Error}" Foreground="#C0392B" TextWrapping="Wrap" Margin="0,0,0,8"/>
 
                         <Grid Margin="0,0,0,5">
-                            <TextBlock Text="Сумма позиций:" HorizontalAlignment="Left" Foreground="#7F8C8D"/>
-                            <TextBlock Text="0.00 ₽" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            <TextBlock Text="Товар (в договор, не оплачивается):" HorizontalAlignment="Left" Foreground="#7F8C8D"/>
+                            <TextBlock Text="{Binding GoodsTotal, StringFormat=N2}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
                         </Grid>
                         <Grid Margin="0,0,0,5">
                             <TextBlock Text="Наценка за тип груза:" HorizontalAlignment="Left" Foreground="#7F8C8D"/>
-                            <TextBlock Text="+0.00 ₽" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding MarkupTotal, StringFormat=N2}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
                         </Grid>
                         <Grid Margin="0,0,0,5">
-                            <TextBlock Text="Стоимость доставки (10 км):" HorizontalAlignment="Left" Foreground="#7F8C8D"/>
-                            <TextBlock Text="+0.00 ₽" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding DistanceText, StringFormat=Километраж ({0}):}" HorizontalAlignment="Left" Foreground="#7F8C8D"/>
+                            <TextBlock Text="{Binding DistanceCost, StringFormat=N2}" HorizontalAlignment="Right" FontWeight="SemiBold"/>
                         </Grid>
                         <Grid Margin="0,0,0,5">
-                            <TextBlock Text="Скидка клиента:" HorizontalAlignment="Left" Foreground="#7F8C8D"/>
-                            <TextBlock Text="-0.00 ₽" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#E74C3C"/>
+                            <TextBlock Text="{Binding DiscountPercent, StringFormat=Скидка клиента {0}%:}" HorizontalAlignment="Left" Foreground="#7F8C8D"/>
+                            <TextBlock Text="{Binding DiscountAmount, StringFormat=N2}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="#E74C3C"/>
                         </Grid>
 
                         <Separator Margin="0,10"/>
 
                         <Grid Margin="0,5,0,15">
                             <TextBlock Text="Итого к оплате:" HorizontalAlignment="Left" FontSize="18" FontWeight="Bold"/>
-                            <TextBlock Text="0.00 ₽" HorizontalAlignment="Right" FontSize="18" FontWeight="Bold" Foreground="#27AE60"/>
+                            <TextBlock Text="{Binding TotalSum, StringFormat=N2}" HorizontalAlignment="Right" FontSize="18" FontWeight="Bold" Foreground="#27AE60"/>
                         </Grid>
 
-                        <Button Content="Оформить и оплатить" Height="50" Background="#27AE60" Foreground="White" BorderThickness="0" FontSize="16" FontWeight="Bold"/>
+                        <Button Content="К заказам" Command="{Binding BackCommand}" Height="36" Margin="0,0,0,8"/>
+                        <Button Content="Создать заказ" Command="{Binding CreateCommand}" Height="50"
+                                Background="#27AE60" Foreground="White" BorderThickness="0" FontSize="16" FontWeight="Bold"/>
                     </StackPanel>
                 </Grid>
             </Border>

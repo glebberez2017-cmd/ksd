@@ -17,6 +17,7 @@ namespace Ksd.BLL.DependencyInjection
             services.AddSingleton<IUnitOfWork, UnitOfWork>();
             services.AddSingleton<AuthService>();
             services.AddSingleton<OrderService>();
+            services.AddSingleton<IDistanceService, NominatimDistanceService>();
             return services;
         }
     }

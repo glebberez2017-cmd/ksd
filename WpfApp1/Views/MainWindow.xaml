@@ -20,6 +20,10 @@
         <DataTemplate DataType="{x:Type vm:OrderHistoryViewModel}">
             <views:OrderHistoryView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CreateOrderViewModel}">
+                <views:ClientView/>
+            </DataTemplate>
+ 
     </Window.Resources>
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">

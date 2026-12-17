@@ -24,6 +24,7 @@ namespace Ksd.DAL
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderLine> OrderLines => Set<OrderLine>();
         public DbSet<Contract> Contracts => Set<Contract>();
+        public DbSet<Setting> Settings => Set<Setting>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -146,6 +147,7 @@ namespace Ksd.DAL
                 e.Property(x => x.CargoTypeId).HasColumnName("cargo_type_id");
                 e.HasOne(x => x.Order).WithMany(x => x.Lines).HasForeignKey(x => x.OrderId);
                 e.HasOne(x => x.CargoType).WithMany(x => x.OrderLines).HasForeignKey(x => x.CargoTypeId);
+                e.Property(x => x.Markup).HasColumnName("markup").HasPrecision(10, 2);
             });
 
             modelBuilder.Entity<Order>(e =>
@@ -171,6 +173,14 @@ namespace Ksd.DAL
                 e.HasOne(x => x.Status).WithMany(x => x.Orders).HasForeignKey(x => x.StatusId);
                 e.HasOne(x => x.Courier).WithMany(x => x.Orders).HasForeignKey(x => x.CourierId);
                 e.HasOne(x => x.Transport).WithMany(x => x.Orders).HasForeignKey(x => x.TransportId);
+            });
+
+            modelBuilder.Entity<Setting>(e =>
+            {
+                e.ToTable("settings");
+                e.HasKey(x => x.Id);
+                e.Property(x => x.Id).HasColumnName("id");
+                e.Property(x => x.KmRate).HasColumnName("km_rate").HasPrecision(10,2);
             });
         }
 

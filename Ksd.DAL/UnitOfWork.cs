@@ -25,6 +25,7 @@ namespace Ksd.DAL
             OrderStatuses = new OrderStatusRepository(context);
             Orders = new OrderRepository(context);
             Contracts = new ContractRepository(context);
+            Settings = new SettingsRepository(context);
         }
         public IUserRepository Users { get; }
         public IClientRepository Clients { get; }
@@ -35,6 +36,7 @@ namespace Ksd.DAL
         public IOrderStatusRepository OrderStatuses { get; }
         public IOrderRepository Orders { get; }
         public IContractRepository Contracts { get; }
+        public ISettingsRepository Settings { get; }
 
         public void SaveChanges()
         {
