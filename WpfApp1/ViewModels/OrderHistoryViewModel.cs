@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Ksd.PL.ViewModels
 {
@@ -16,16 +17,18 @@ namespace Ksd.PL.ViewModels
         private readonly OrderService _orders;
         private OrderListItemDto _selected;
         private string _error = "";
+        private readonly Action<OrderDetailsDto> _showDetails;
 
-        public OrderHistoryViewModel(OrderService orders, Action create)
+        public OrderHistoryViewModel(OrderService orders, Action create, Action<OrderDetailsDto> showDetails)
         {
 
             _orders = orders;
             _create = create;
+            _showDetails = showDetails;
             Orders = new ObservableCollection<OrderListItemDto>();
             CreateCommand = new RelayCommand(_ => _create());
-            OpenCommand = new RelayCommand(_ => { }, _ => Selected != null);
-            CancelCommand = new RelayCommand(_ => Cancel(), _ => Selected?.CanCancel == true);
+            OpenCommand = new RelayCommand(Open);
+            CancelCommand = new RelayCommand(Cancel);
             Load();
         }
         public ObservableCollection<OrderListItemDto> Orders { get; }
@@ -55,20 +58,55 @@ namespace Ksd.PL.ViewModels
             }
         }
 
-        public void Cancel()
+        public void Cancel(object parameter)
         {
-            if (Selected == null)
+            var answer = MessageBox.Show(
+                "Вы уверены, что хотите отменить заказ?",
+                "Отмена заказа",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+                if (answer != MessageBoxResult.Yes) return;
+
+           if (parameter is not OrderListItemDto order)
             {
                 return;
             }
-            var message = _orders.Cancel(Selected.Id, AppSession.Current?.UserId ?? 0);
+
+            var message = _orders.Cancel(order.Id, AppSession.Current?.UserId ?? 0);
             if (message != null)
             {
-                Error = message;
+                Error=message;
                 return;
             }
             Error = "";
             Load();
+        }
+        public void Open(object? parameter)
+        {
+            if (parameter is not OrderListItemDto item)
+            {
+                Error = "Кнопка не передала заказ";
+                return;
+            }
+
+            try
+            {
+                var userId = AppSession.Current?.UserId ?? 0;
+                var details = _orders.GetDetails(item.Id, userId);
+                if (details == null)
+                {
+                    Error = "Заказ не найден";
+                    return;
+                }
+
+                Error = "";
+                _showDetails(details);
+            }
+            catch (Exception ex)
+            {
+                Error = ex.Message;
+            }
         }
     }
 }

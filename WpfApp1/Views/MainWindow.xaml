@@ -23,7 +23,10 @@
         <DataTemplate DataType="{x:Type vm:CreateOrderViewModel}">
                 <views:ClientView/>
             </DataTemplate>
- 
+        <DataTemplate DataType="{x:Type vm:OrderDetailsViewModel}">
+            <views:OrderDetailsView/>
+        </DataTemplate>
+
     </Window.Resources>
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">

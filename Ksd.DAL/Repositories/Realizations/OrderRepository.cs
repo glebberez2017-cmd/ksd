@@ -47,5 +47,14 @@ namespace Ksd.DAL.Repositories.Realizations
         {
             return _context.Orders .Include(o => o.Status) .Include(o => o.Client).ThenInclude(c => c.User).Include(o => o.Courier).ThenInclude(c => c!.User).Include(o => o.Transport) .Include(o => o.Lines).ThenInclude(l => l.CargoType).Include(o => o.Contract);
         }
+
+        public Order? GetByIdForClient(long orderId, long userId)
+        {
+            return _context.Orders
+                .Include(o => o.Status)
+                .Include(o => o.Lines)
+                .ThenInclude(l => l.CargoType)
+                .FirstOrDefault(o => o.Id == orderId && o.ClientId == userId);
+        }
     }
 }

@@ -1,0 +1,66 @@
+﻿<UserControl x:Class="WpfApp1.Views.OrderDetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F6F7">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="15">
+            <Border Background="#2C3E50" Padding="15" CornerRadius="8" Margin="0,0,0,15">
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Foreground="White" FontSize="18" FontWeight="Bold"
+                                   Text="{Binding Order.Id, StringFormat=Заказ № {0}}"/>
+                        <TextBlock Foreground="#BDC3C7" Margin="0,3,0,0" Text="{Binding Order.StatusName}"/>
+                    </StackPanel>
+                    <Button Content="Назад" HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Command="{Binding BackCommand}" Background="#34495E" Foreground="White"
+                            BorderThickness="0" Padding="14,8" FontWeight="Bold" Cursor="Hand"/>
+                </Grid>
+            </Border>
+
+            <Border Background="White" CornerRadius="8" Padding="20" BorderBrush="#D5D8DC" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="{Binding Order.PickupAddress, StringFormat=Откуда: {0}}" FontSize="16" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Order.DeliveryAddress, StringFormat=Куда: {0}}" FontSize="16" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Foreground="#7F8C8D" Margin="0,6,0,0"
+                               Text="{Binding Order.CreatedAt, StringFormat=Создан: {0:dd.MM.yyyy HH:mm}}"/>
+                    <TextBlock Foreground="#7F8C8D" Margin="0,4,0,0"
+                               Text="{Binding Order.DesiredTime, StringFormat=Желаемое время: {0:dd.MM.yyyy HH:mm}}"/>
+                    <TextBlock Foreground="#7F8C8D" Margin="0,4,0,0"
+                               Text="{Binding Order.DistanceKm, StringFormat=Километраж: {0:N1} км}"/>
+                    <TextBlock Foreground="#7F8C8D" Margin="0,4,0,0" Text="{Binding Order.Comment, StringFormat=Комментарий: {0}}" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Грузы" FontSize="18" FontWeight="Bold" Foreground="#2C3E50" Margin="0,18,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Order.Lines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#D5D8DC" BorderThickness="0,0,0,1" Padding="0,8">
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding Name}"/>
+                                        <TextBlock Foreground="#7F8C8D" Text="{Binding CargoTypeName, StringFormat=Тип: {0}}"/>
+                                        <TextBlock Foreground="#7F8C8D" Text="{Binding Quantity, StringFormat=Количество: {0}}"/>
+                                        <TextBlock Foreground="#7F8C8D" Text="{Binding Price, StringFormat=Цена груза (в оплату не входит): {0:N2} ₽}"/>
+                                        <TextBlock Text="{Binding Markup, StringFormat=Наценка: {0:N2} ₽}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Margin="0,14,0,0" Text="{Binding Order.Markup, StringFormat=Наценки: {0:N2} ₽}"/>
+                    <TextBlock Margin="0,4,0,0" Text="{Binding Order.DiscountPercent, StringFormat=Скидка: {0:N2} %}"/>
+                    <TextBlock Margin="0,4,0,0" FontSize="18" FontWeight="Bold" Foreground="#27AE60"
+                               Text="{Binding Order.TotalSum, StringFormat=Итого: {0:N2} ₽}"/>
+
+                    <TextBlock Text="{Binding Error}" Foreground="#E74C3C" Margin="0,10,0,0"/>
+                    <Button Content="Отменить заказ" Width="180" Height="40" Margin="0,15,0,0" HorizontalAlignment="Left"
+                            Background="#E74C3C" Foreground="White" BorderThickness="0" FontWeight="Bold" Cursor="Hand"
+                            Command="{Binding CancelCommand}"
+                            Visibility="{Binding Order.CanCancel, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

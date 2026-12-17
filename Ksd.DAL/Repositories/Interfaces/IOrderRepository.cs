@@ -14,5 +14,7 @@ namespace Ksd.DAL.Repositories.Interfaces
         List<Order> GetByClient(long clientId);
         List<Order> GetByCourier(long courierId);
         List<Order> GetByStatusCode(string statusCode);
+
+        Order? GetByIdForClient(long orderId, long clientId);
     }
 }

@@ -122,5 +122,35 @@ namespace Ksd.BLL.Services
             _uow.SaveChanges();
             return null;
         }
+
+        public OrderDetailsDto? GetDetails(long orderId, long userId)
+        {
+            var order=_uow.Orders.GetByIdForClient(orderId, userId);
+            if (order == null) return null;
+
+            return new OrderDetailsDto
+            {
+                Id = order.Id,
+                CreatedAt = order.CreatedAt,
+                StatusName = order.Status.Name,
+                StatusCode = order.Status.Code,
+                PickupAddress = order.PickupAddress,
+                DeliveryAddress = order.DeliveryAddress,
+                DesiredTime = order.DesiredTime,
+                DistanceKm = order.DistanceKm,
+                Comment = order.Comment,
+                Markup = order.Markup,
+                DiscountPercent = order.DiscountPercent,
+                TotalSum = order.TotalSum,
+                Lines = order.Lines.Select(l => new OrderDetailsLineDto
+                {
+                    Name = l.Name,
+                    CargoTypeName = l.CargoType.Name,
+                    Quantity = l.Quantity,
+                    Price = l.Price,
+                    Markup = l.Markup
+                }).ToList()
+            };
+        }
     }
 }

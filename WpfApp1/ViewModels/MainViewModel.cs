@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using WpfApp1;
 using Microsoft.Extensions.DependencyInjection;
+using Ksd.BLL.DTO;
 
 namespace Ksd.PL.ViewModels
 {
@@ -39,13 +40,19 @@ namespace Ksd.PL.ViewModels
         private void ShowClient()
         {
             var orders = App.Services.GetRequiredService<OrderService>();
-            CurrentPage = new OrderHistoryViewModel(orders, ShowCreate);
+            CurrentPage = new OrderHistoryViewModel(orders, ShowCreate, ShowDetails);
         }
         private void ShowCreate()
         {
             var orders = App.Services.GetRequiredService<OrderService>();
             var distance = App.Services.GetRequiredService<IDistanceService>();
             CurrentPage = new CreateOrderViewModel(orders, distance, ShowClient);
+        }
+
+        private void ShowDetails(OrderDetailsDto details)
+        {
+            var orders = App.Services.GetRequiredService<OrderService>();
+            CurrentPage = new OrderDetailsViewModel(orders, details, ShowClient);
         }
     }
 }
