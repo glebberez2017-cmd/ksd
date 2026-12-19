@@ -152,5 +152,22 @@ namespace Ksd.BLL.Services
                 }).ToList()
             };
         }
+
+        public string? Pay(long orderId, long userId)
+        {
+            var order=_uow.Orders.GetByIdForClient(orderId,userId);
+
+            if(order == null) return "Заказ не найден";
+
+            if (order.Status.Code != "new") return "Оплатить можно только новый заказ";
+
+            var status = _uow.OrderStatuses.GetByCode("paid");
+            if (status == null) return "Не найден статус оплаты";
+
+            order.StatusId=status.Id;
+            order.Status = status;
+            _uow.SaveChanges();
+            return null;
+        }
     }
 }

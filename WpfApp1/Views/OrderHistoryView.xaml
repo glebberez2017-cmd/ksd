@@ -97,6 +97,12 @@
                                             FontWeight="Bold" Cursor="Hand"
                                             Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding}"/>
+                                    <Button Content="Оплатить" Width="130" Height="40" Margin="0,0,10,0"
+                                     Background="#27AE60" Foreground="White" BorderThickness="0"
+                                     FontWeight="Bold" Cursor="Hand"
+                                     Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"
+                                     Command="{Binding DataContext.PayCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                     CommandParameter="{Binding}"/>
                                     <Button Content="Отменить" Width="130" Height="40"
                                             Background="#E74C3C" Foreground="White" BorderThickness="0"
                                             FontWeight="Bold" Cursor="Hand"

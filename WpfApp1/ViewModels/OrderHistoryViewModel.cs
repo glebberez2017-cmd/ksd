@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
+using WpfApp1.Views;
 
 namespace Ksd.PL.ViewModels
 {
@@ -29,6 +30,7 @@ namespace Ksd.PL.ViewModels
             CreateCommand = new RelayCommand(_ => _create());
             OpenCommand = new RelayCommand(Open);
             CancelCommand = new RelayCommand(Cancel);
+            PayCommand = new RelayCommand(Pay);
             Load();
         }
         public ObservableCollection<OrderListItemDto> Orders { get; }
@@ -47,6 +49,7 @@ namespace Ksd.PL.ViewModels
         public RelayCommand CreateCommand { get; }
         public RelayCommand OpenCommand { get; }
         public RelayCommand CancelCommand { get; }
+        public RelayCommand PayCommand { get; }
 
         public void Load()
         {
@@ -107,6 +110,30 @@ namespace Ksd.PL.ViewModels
             {
                 Error = ex.Message;
             }
+        }
+
+        public void Pay(object? parameter)
+        {
+            if (parameter is not OrderListItemDto order)
+            {
+                return;
+            }
+
+            var dialog = new PaymentWindow(order.Id, order.TotalSum);
+            if (dialog.ShowDialog() != true)
+            {
+                return;
+            }
+
+            var message = _orders.Pay(order.Id, AppSession.Current?.UserId ?? 0);
+            if (message != null)
+            {
+                Error = message;
+                return;
+            }
+
+            Error = "";
+            Load();
         }
     }
 }
