@@ -45,7 +45,7 @@ namespace Ksd.DAL.Repositories.Realizations
 
         private IQueryable<Order> Query()
         {
-            return _context.Orders .Include(o => o.Status) .Include(o => o.Client).ThenInclude(c => c.User).Include(o => o.Courier).ThenInclude(c => c!.User).Include(o => o.Transport) .Include(o => o.Lines).ThenInclude(l => l.CargoType).Include(o => o.Contract);
+            return _context.Orders .Include(o => o.Status) .Include(o => o.Client).ThenInclude(c => c.User).Include(o => o.Courier).ThenInclude(c => c!.User).Include(o => o.Transport).ThenInclude(t=>t.TransportType) .Include(o => o.Lines).ThenInclude(l => l.CargoType).Include(o => o.Contract);
         }
 
         public Order? GetByIdForClient(long orderId, long userId)

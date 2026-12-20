@@ -1,16 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Ksd.BLL.DTO;
 using Ksd.DAL;
 
+
 namespace Ksd.BLL.Services
 {
     public class OrderService
     {
         private readonly IUnitOfWork _uow;
+        private static readonly string[] BusyCodes = { "assigned", "in_transit", "not_delivered" };
 
         public OrderService(IUnitOfWork uow)
         {
@@ -31,8 +34,9 @@ namespace Ksd.BLL.Services
             .ToList();
         }
 
-        public string? Cancel(long orderId, long clientId) { 
-        var order=_uow.Orders.GetById(orderId);
+        public string? Cancel(long orderId, long clientId)
+        {
+            var order = _uow.Orders.GetById(orderId);
             if (order == null || order.ClientId != clientId)
                 return "Заказ не найден.";
 
@@ -50,7 +54,7 @@ namespace Ksd.BLL.Services
 
         public List<CargoTypeDto> GetCargoTypes()
         {
-            return _uow.CargoTypes.GetAll().Select(c=> new CargoTypeDto { Id = c.Id, Name = c.Name, Markup=c.Markup }).ToList();
+            return _uow.CargoTypes.GetAll().Select(c => new CargoTypeDto { Id = c.Id, Name = c.Name, Markup = c.Markup }).ToList();
         }
 
         public decimal GetDiscountPercent(long clientId)
@@ -71,7 +75,7 @@ namespace Ksd.BLL.Services
             if (dto.Lines.Count == 0)
                 return "Добавьте хотя бы один груз";
 
-            var client=_uow.Clients.GetById(clientId);
+            var client = _uow.Clients.GetById(clientId);
             if (client == null)
                 return "Клиент не найден";
 
@@ -79,7 +83,7 @@ namespace Ksd.BLL.Services
             if (status == null)
                 return "В базе нет статуса new.";
 
-            var kmRate=_uow.Settings.GetKmRate();
+            var kmRate = _uow.Settings.GetKmRate();
             decimal markupTotal = 0;
             var order = new Ksd.DAL.Entities.Order
             {
@@ -97,20 +101,20 @@ namespace Ksd.BLL.Services
 
             foreach (var line in dto.Lines)
             {
-                var type=_uow.CargoTypes.GetById(line.CargoTypeId);
+                var type = _uow.CargoTypes.GetById(line.CargoTypeId);
                 if (type == null)
                     return "Не найден тип груза";
 
-                var markup=type.Markup*line.Quantity;
+                var markup = type.Markup * line.Quantity;
                 markupTotal += markup;
                 order.Lines.Add(new Ksd.DAL.Entities.OrderLine
                 {
-                    Name= line.Name.Trim(),
-                    CargoTypeId=line.CargoTypeId,
-                    Quantity=line.Quantity,
-                    Price=line.Price,
-                    LineSum=line.Price*line.Quantity,
-                    Markup=markup,
+                    Name = line.Name.Trim(),
+                    CargoTypeId = line.CargoTypeId,
+                    Quantity = line.Quantity,
+                    Price = line.Price,
+                    LineSum = line.Price * line.Quantity,
+                    Markup = markup,
                 });
             }
             var kmCost = Math.Round(dto.DistanceKm * kmRate, 2);
@@ -125,7 +129,7 @@ namespace Ksd.BLL.Services
 
         public OrderDetailsDto? GetDetails(long orderId, long userId)
         {
-            var order=_uow.Orders.GetByIdForClient(orderId, userId);
+            var order = _uow.Orders.GetByIdForClient(orderId, userId);
             if (order == null) return null;
 
             return new OrderDetailsDto
@@ -155,19 +159,106 @@ namespace Ksd.BLL.Services
 
         public string? Pay(long orderId, long userId)
         {
-            var order=_uow.Orders.GetByIdForClient(orderId,userId);
+            var order = _uow.Orders.GetByIdForClient(orderId, userId);
 
-            if(order == null) return "Заказ не найден";
+            if (order == null) return "Заказ не найден";
 
             if (order.Status.Code != "new") return "Оплатить можно только новый заказ";
 
             var status = _uow.OrderStatuses.GetByCode("paid");
             if (status == null) return "Не найден статус оплаты";
 
-            order.StatusId=status.Id;
+            order.StatusId = status.Id;
             order.Status = status;
             _uow.SaveChanges();
             return null;
+        }
+
+        public string? Assign(long orderId, long courierId, long transportId)
+        {
+            var order = _uow.Orders.GetById(orderId);
+            if (order == null) return "Заказ не найден";
+
+            if (order.Status.Code != "paid") return "Назначть можно только оплаченный заказ";
+
+            var status = _uow.OrderStatuses.GetByCode("assigned");
+            if (status == null) return "Статус назначения не найден";
+
+            order.CourierId = courierId;
+            order.TransportId = transportId;
+            order.StatusId = status.Id;
+            order.Status = status;
+            _uow.SaveChanges();
+            return null;
+        }
+
+        public List<OrderListItemDto> GetForOperator()
+        {
+            var paid = _uow.Orders.GetByStatusCode("paid");
+            var assigned = _uow.Orders.GetByStatusCode("assigned");
+
+            return paid.Concat(assigned).OrderBy(o => o.CreatedAt).Select(o => new OrderListItemDto
+            {
+                Id = o.Id,
+                CreatedAt = o.CreatedAt,
+                StatusName = o.Status.Name,
+                StatusCode = o.Status.Code,
+                DeliveryAddress = o.DeliveryAddress,
+                TotalSum = o.TotalSum,
+                CourierName = o.Courier?.User?.Fullname ?? "",
+                TransportName = o.Transport == null
+    ? ""
+    : o.Transport.PlateNumber + " · " + (o.Transport.TransportType?.Name ?? "")
+            }).ToList();
+
+        }
+
+        public List<CourierPickDto> GetCouriers()
+        {
+            var busy = BusyCourierIds();
+
+            return _uow.Couriers.GetAll().Where(c => !busy.Contains(c.UserId)).Select(c => new CourierPickDto
+                {
+                    Id = c.UserId,
+                    Name = c.User.Fullname
+                })
+                .ToList();
+        }
+
+        public List<TransportPickDto> GetTransports()
+        {
+            var busy = BusyTransportIds();
+
+            return _uow.Transports.GetAll().Where(t => !busy.Contains(t.Id)).Select(t => new TransportPickDto
+                {
+                    Id = t.Id,
+                    Name = t.PlateNumber + " · " + t.TransportType.Name
+                })
+                .ToList();
+        }
+
+        private HashSet<long> BusyCourierIds()
+        {
+            return BusyCodes.SelectMany(code => _uow.Orders.GetByStatusCode(code)).Where(o => o.CourierId != null).Select(o => o.CourierId!.Value).ToHashSet();
+        }
+
+        private HashSet<long> BusyTransportIds()
+        {
+            return BusyCodes.SelectMany(code => _uow.Orders.GetByStatusCode(code)).Where(o => o.TransportId != null).Select(o => o.TransportId!.Value).ToHashSet();
+        }
+
+        public List<OrderListItemDto> GetForCourier(long courierId)
+        {
+            return new[] {"assigned", "in_transit"}.SelectMany(code=>_uow.Orders.GetByStatusCode(code)).Where(o=>o.CourierId==courierId).OrderBy(o=>o.CreatedAt).Select(o=>new OrderListItemDto
+            {
+                Id=o.Id,
+                CreatedAt=o.CreatedAt,
+                StatusName=o.Status.Name,
+                StatusCode=o.Status.Code,
+                DeliveryAddress=o.DeliveryAddress,
+                TotalSum=o.TotalSum
+            }).ToList();
+
         }
     }
 }

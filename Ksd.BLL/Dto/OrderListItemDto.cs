@@ -15,6 +15,9 @@ namespace Ksd.BLL.DTO
         public decimal TotalSum  { get; set; }
         public string StatusCode { get; set; } = "";
 
+        public string CourierName { get; set; } = "";
+        public string TransportName { get; set; } = "";
+        public bool CanAssign => StatusCode == "paid";
         public bool CanCancel => StatusCode == "new";
 
     }
