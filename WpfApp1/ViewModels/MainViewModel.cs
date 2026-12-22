@@ -18,7 +18,7 @@ namespace Ksd.PL.ViewModels
         public MainViewModel()
         {
             ShowClientCommand = new RelayCommand(_=>ShowClient());
-           // ShowCourierCommand = new RelayCommand(_ => CurrentPage = new CourierViewModel());
+            ShowCourierCommand = new RelayCommand(_ => ShowCourier());
             ShowOperatorCommand = new RelayCommand(_ => ShowOperator());
            // ShowAdminCommand = new RelayCommand(_ => CurrentPage = new AdminViewModel());
             ShowClient();
@@ -59,6 +59,12 @@ namespace Ksd.PL.ViewModels
         {
             var orders=App.Services.GetRequiredService<OrderService>();
             CurrentPage = new OperatorViewModel(orders);
+        }
+
+        private void ShowCourier()
+        {
+            var orders = App.Services.GetRequiredService<OrderService>();
+            CurrentPage = new CourierViewModel(orders,2);
         }
     }
 }

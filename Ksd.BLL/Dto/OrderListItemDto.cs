@@ -19,6 +19,8 @@ namespace Ksd.BLL.DTO
         public string TransportName { get; set; } = "";
         public bool CanAssign => StatusCode == "paid";
         public bool CanCancel => StatusCode == "new";
+        public bool CanStart => StatusCode == "assigned";
+        public bool CanFinish => StatusCode == "in_transit";
 
     }
 }
