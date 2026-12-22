@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Ksd.BLL.DTO;
 using Ksd.DAL;
+using Ksd.DAL.Entities;
 
 
 namespace Ksd.BLL.Services
@@ -218,10 +219,10 @@ namespace Ksd.BLL.Services
             var busy = BusyCourierIds();
 
             return _uow.Couriers.GetAll().Where(c => !busy.Contains(c.UserId)).Select(c => new CourierPickDto
-                {
-                    Id = c.UserId,
-                    Name = c.User.Fullname
-                })
+            {
+                Id = c.UserId,
+                Name = c.User.Fullname
+            })
                 .ToList();
         }
 
@@ -230,10 +231,10 @@ namespace Ksd.BLL.Services
             var busy = BusyTransportIds();
 
             return _uow.Transports.GetAll().Where(t => !busy.Contains(t.Id)).Select(t => new TransportPickDto
-                {
-                    Id = t.Id,
-                    Name = t.PlateNumber + " · " + t.TransportType.Name
-                })
+            {
+                Id = t.Id,
+                Name = t.PlateNumber + " · " + t.TransportType.Name
+            })
                 .ToList();
         }
 
@@ -249,16 +250,59 @@ namespace Ksd.BLL.Services
 
         public List<OrderListItemDto> GetForCourier(long courierId)
         {
-            return new[] {"assigned", "in_transit"}.SelectMany(code=>_uow.Orders.GetByStatusCode(code)).Where(o=>o.CourierId==courierId).OrderBy(o=>o.CreatedAt).Select(o=>new OrderListItemDto
+            return new[] { "assigned", "in_transit" }.SelectMany(code => _uow.Orders.GetByStatusCode(code)).Where(o => o.CourierId == courierId).OrderBy(o => o.CreatedAt).Select(o => new OrderListItemDto
             {
-                Id=o.Id,
-                CreatedAt=o.CreatedAt,
-                StatusName=o.Status.Name,
-                StatusCode=o.Status.Code,
-                DeliveryAddress=o.DeliveryAddress,
-                TotalSum=o.TotalSum
+                Id = o.Id,
+                CreatedAt = o.CreatedAt,
+                StatusName = o.Status.Name,
+                StatusCode = o.Status.Code,
+                DeliveryAddress = o.DeliveryAddress,
+                TotalSum = o.TotalSum
             }).ToList();
 
         }
+
+        public string? SetCourierStatus(long orderId, long courierId, string statusCode)
+        {
+            var order = _uow.Orders.GetById(orderId);
+            if (order == null || order.CourierId != courierId)
+            {
+                return "Заказ не найден";
+            }
+
+            var allowed = order.Status.Code == "assigned" && statusCode == "in_transit" || order.Status.Code == "in_transit" && (statusCode == "delivered" || statusCode == "not_delivered");
+            if (!allowed)
+            {
+                return "Такой переход статуса нельзя";
+            }
+
+            var status = _uow.OrderStatuses.GetByCode(statusCode);
+            if (status == null)
+            {
+                return "Не найден статус";
+            }
+
+            order.StatusId = status.Id;
+            order.Status = status;
+
+            if (statusCode == "delivered" && order.Contract == null)
+            {
+                order.Contract = new Contract
+                {
+                    OrderId = order.Id,
+                    Number = "Д-" + order.Id,
+                    IssueDate = DateTime.UtcNow,
+                    TotalSum = order.TotalSum,
+                    Issued = true,
+                    HandDate = DateTime.UtcNow
+                };
+            }
+                _uow.SaveChanges();
+            if (statusCode == "delivered")
+            {
+                new ContractMailService().CreateAndSend(order);
+            }
+            return null;
+            }
+        }
     }
-}
