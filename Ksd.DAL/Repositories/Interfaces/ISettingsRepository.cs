@@ -9,4 +9,5 @@ namespace Ksd.DAL.Repositories.Interfaces;
 public interface ISettingsRepository
 {
     decimal GetKmRate();
+    void SetKmRate(decimal rate);
 }

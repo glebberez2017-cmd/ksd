@@ -48,6 +48,7 @@ namespace Ksd.BLL.Services
             if (status == null)
                 return "В базе нет статуса отмены";
 
+            order.StatusId = status.Id;
             order.Status = status;
             _uow.SaveChanges();
             return null;
@@ -66,6 +67,12 @@ namespace Ksd.BLL.Services
         public decimal GetKmRate()
         {
             return _uow.Settings.GetKmRate();
+        }
+
+        public void SetKmRate(decimal rate)
+        {
+            _uow.Settings.SetKmRate(rate);
+            _uow.SaveChanges();
         }
 
         public string? Create(long clientId, CreateOrderDto dto)

@@ -20,5 +20,11 @@ namespace Ksd.DAL.Repositories.Realizations
         {
             return _context.Settings.Single(s => s.Id == 1).KmRate;
         }
+
+        public void SetKmRate(decimal rate)
+        {
+            var setting = _context.Settings.Single(s => s.Id == 1);
+            setting.KmRate = rate;
+        }
     }
 }
