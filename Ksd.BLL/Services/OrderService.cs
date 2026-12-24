@@ -68,13 +68,6 @@ namespace Ksd.BLL.Services
         {
             return _uow.Settings.GetKmRate();
         }
-
-        public void SetKmRate(decimal rate)
-        {
-            _uow.Settings.SetKmRate(rate);
-            _uow.SaveChanges();
-        }
-
         public string? Create(long clientId, CreateOrderDto dto)
         {
             if (string.IsNullOrWhiteSpace(dto.PickupAddress) || string.IsNullOrWhiteSpace(dto.DeliveryAddress))

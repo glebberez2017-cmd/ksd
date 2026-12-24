@@ -27,6 +27,7 @@ namespace Ksd.DAL
         public DbSet<Setting> Settings => Set<Setting>();
 
 
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Role>(e =>

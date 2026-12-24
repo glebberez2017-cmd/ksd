@@ -69,8 +69,8 @@ namespace Ksd.PL.ViewModels
 
         private void ShowAdmin()
         {
-            var orders = App.Services.GetRequiredService<OrderService>();
-            CurrentPage = new AdminViewModel(orders);
+            var admin = App.Services.GetRequiredService<AdminService>();
+            CurrentPage = new AdminViewModel(admin);
         }
     }
 }

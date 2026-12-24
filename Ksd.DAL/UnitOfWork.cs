@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Ksd.DAL.Repositories.Realizations;
 using Ksd.DAL.Repositories.Interfaces;
 using Ksd.DAL.Entities;
+using System.Data;
 
 namespace Ksd.DAL
 {
@@ -26,6 +27,7 @@ namespace Ksd.DAL
             Orders = new OrderRepository(context);
             Contracts = new ContractRepository(context);
             Settings = new SettingsRepository(context);
+            Roles = new RoleRepository(context);
         }
         public IUserRepository Users { get; }
         public IClientRepository Clients { get; }
@@ -37,6 +39,7 @@ namespace Ksd.DAL
         public IOrderRepository Orders { get; }
         public IContractRepository Contracts { get; }
         public ISettingsRepository Settings { get; }
+        public IRoleRepository Roles { get; }
 
         public void SaveChanges()
         {

@@ -19,6 +19,7 @@ namespace Ksd.DAL
         IOrderRepository Orders { get; }
         IContractRepository Contracts { get; }
         ISettingsRepository Settings { get; }
+        IRoleRepository Roles { get; }
 
         void SaveChanges();
     }

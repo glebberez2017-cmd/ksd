@@ -2,29 +2,187 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="#F4F6F7">
-    <Grid Margin="15">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
 
-        <Border Grid.Row="0" Background="#2C3E50" Padding="15" CornerRadius="8" Margin="0,0,0,15">
-            <TextBlock Text="Администрирование" Foreground="White"
-                       FontSize="18" FontWeight="Bold"/>
-        </Border>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="1" Background="White" Padding="20" CornerRadius="8"
-                BorderBrush="#D5D8DC" BorderThickness="1"
-                VerticalAlignment="Top" HorizontalAlignment="Left" Width="420">
+        <Border Grid.Column="0" Background="#2C3E50">
             <StackPanel>
-                <TextBlock Text="Ставка за километр, ₽" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                <TextBox Height="36" Padding="8,0" VerticalContentAlignment="Center"
-                         Text="{Binding KmRate, UpdateSourceTrigger=PropertyChanged}"/>
-                <TextBlock Text="{Binding Message}" Foreground="#27AE60" Margin="0,10,0,0"/>
-                <Button Content="Сохранить" Height="40" Margin="0,15,0,0"
-                        Background="#2980B9" Foreground="White" BorderThickness="0"
-                        FontWeight="Bold" Command="{Binding SaveRateCommand}"/>
+                <TextBlock Text="КСД (Админ)" Foreground="White" FontSize="22"
+                           FontWeight="Bold" Margin="20,30,20,30"/>
+                <Button Content="Ставка за км" Margin="10,5" Height="45"
+                        Background="#34495E" Foreground="White" BorderThickness="0"
+                        Command="{Binding ShowRateCommand}"/>
+                <Button Content="Клиенты" Margin="10,5" Height="45"
+                        Background="#34495E" Foreground="White" BorderThickness="0"
+                        Command="{Binding ShowClientsCommand}"/>
+                <Button Content="Курьеры" Margin="10,5" Height="45"
+                        Background="#34495E" Foreground="White" BorderThickness="0"
+                        Command="{Binding ShowCouriersCommand}"/>
+                <Button Content="Транспорт" Margin="10,5" Height="45"
+                        Background="#34495E" Foreground="White" BorderThickness="0"
+                        Command="{Binding ShowTransportCommand}"/>
+                <Button Content="Типы грузов" Margin="10,5" Height="45"
+                        Background="#34495E" Foreground="White" BorderThickness="0"
+                        Command="{Binding ShowCargoCommand}"/>
+                <Separator Margin="10,20" Background="#7F8C8D"/>
+                <Button Content="Отчёты" Margin="10,5" Height="45"
+                        Background="#8E44AD" Foreground="White" BorderThickness="0"
+                        FontWeight="Bold" Command="{Binding ShowReportCommand}"/>
             </StackPanel>
         </Border>
+
+        <Grid Grid.Column="1" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="White" Padding="15" CornerRadius="8"
+                    BorderBrush="#D5D8DC" BorderThickness="1" Margin="0,0,0,15">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Ставка за километр, ₽" VerticalAlignment="Center"
+                               FontWeight="SemiBold" Margin="0,0,10,0"/>
+                    <TextBox Width="100" Height="32" Padding="8,0" VerticalContentAlignment="Center"
+                             Text="{Binding KmRate, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Content="Сохранить" Width="110" Height="32" Margin="10,0,0,0"
+                            Background="#2980B9" Foreground="White" BorderThickness="0"
+                            Command="{Binding SaveRateCommand}"/>
+                    <TextBlock Text="{Binding Message}" VerticalAlignment="Center"
+                               Margin="15,0,0,0" Foreground="#27AE60"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Типы груза -->
+            <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
+                    BorderBrush="#D5D8DC" BorderThickness="1"
+                    Visibility="{Binding IsCargo, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Справочник: типы груза" FontSize="20" FontWeight="Bold"/>
+                    <DataGrid Grid.Row="1" Margin="0,12,0,12" AutoGenerateColumns="False"
+                              IsReadOnly="True" ItemsSource="{Binding CargoTypes}"
+                              SelectedItem="{Binding SelectedType}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
+                            <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Наценка, ₽" Binding="{Binding Markup}" Width="140"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Название" Margin="0,0,8,4"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Наценка, ₽" Margin="0,0,8,4"/>
+
+                        <TextBox Grid.Row="1" Grid.Column="0" Height="34" Margin="0,0,8,0" Padding="8,0"
+             VerticalContentAlignment="Center"
+             Text="{Binding TypeName, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBox Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,8,0" Padding="8,0"
+             VerticalContentAlignment="Center"
+             Text="{Binding TypeMarkup, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal">
+                            <Button Content="Добавить" Width="100" Height="34" Margin="0,0,8,0"
+                Background="#27AE60" Foreground="White" BorderThickness="0"
+                Command="{Binding AddTypeCommand}"/>
+                            <Button Content="Сохранить" Width="110" Height="34" Margin="0,0,8,0"
+                Background="#2980B9" Foreground="White" BorderThickness="0"
+                Command="{Binding SaveTypeCommand}"/>
+                            <Button Content="Удалить" Width="100" Height="34"
+                Background="#E74C3C" Foreground="White" BorderThickness="0"
+                Command="{Binding DeleteTypeCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Остальные справочники пока заглушки -->
+            <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
+                    BorderBrush="#D5D8DC" BorderThickness="1"
+                    Visibility="{Binding IsClients, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Справочник клиентов: скидки. Следующим шагом." FontSize="18"/>
+            </Border>
+            <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
+        BorderBrush="#D5D8DC" BorderThickness="1"
+        Visibility="{Binding IsCouriers, Converter={StaticResource BoolToVis}}">
+                <StackPanel MaxWidth="480" HorizontalAlignment="Left">
+                    <TextBlock Text="Регистрация курьера или оператора"
+                   FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Логин"/>
+                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                 Text="{Binding StaffLogin, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Пароль"/>
+                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                 Text="{Binding StaffPassword, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="ФИО"/>
+                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                 Text="{Binding StaffName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <TextBlock Text="Роль"/>
+                    <ComboBox Height="34" Margin="0,4,0,10" ItemsSource="{Binding StaffRoles}"
+                  SelectedItem="{Binding StaffRole}"/>
+
+                    <TextBlock Text="Телефон"/>
+                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                 Text="{Binding StaffPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                    
+                    <Button Content="Зарегистрировать" Height="38" Width="180" HorizontalAlignment="Left"
+                Background="#27AE60" Foreground="White" BorderThickness="0" FontWeight="Bold"
+                Command="{Binding RegisterStaffCommand}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
+                    BorderBrush="#D5D8DC" BorderThickness="1"
+                    Visibility="{Binding IsTransport, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Транспорт. Следующим шагом." FontSize="18"/>
+            </Border>
+
+            <!-- Отчёт, заготовка -->
+            <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
+                    BorderBrush="#D5D8DC" BorderThickness="1"
+                    Visibility="{Binding IsReport, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Отчёт по доставкам" FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBlock Text="Период с:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <DatePicker Width="130" Margin="0,0,12,0"/>
+                        <TextBlock Text="по:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <DatePicker Width="130" Margin="0,0,12,0"/>
+                        <Button Content="Сформировать" Padding="14,6"
+                                Background="#27AE60" Foreground="White" BorderThickness="0"/>
+                    </StackPanel>
+                    <DataGrid Height="220" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Курьер" Width="*"/>
+                            <DataGridTextColumn Header="Доставок" Width="120"/>
+                            <DataGridTextColumn Header="Сумма" Width="120"/>
+                            <DataGridTextColumn Header="Километраж" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>
