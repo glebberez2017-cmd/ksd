@@ -5,6 +5,7 @@
         xmlns:views="clr-namespace:WpfApp1.Views"
         Title="КСД" Height="800" Width="1200">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <DataTemplate DataType="{x:Type vm:ClientViewModel}">
             <views:ClientView/>
         </DataTemplate>
@@ -21,21 +22,32 @@
             <views:OrderHistoryView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:CreateOrderViewModel}">
-                <views:ClientView/>
-            </DataTemplate>
+            <views:ClientView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:OrderDetailsViewModel}">
             <views:OrderDetailsView/>
         </DataTemplate>
-
+        <DataTemplate DataType="{x:Type vm:ClientProfileViewModel}">
+            <views:ClientProfileView/>
+        </DataTemplate>
     </Window.Resources>
+
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
-            <TextBlock Text="{Binding UserName}" VerticalAlignment="Center" Margin="0,0,16,0"/>
-            <Button Content="Клиент" Command="{Binding ShowClientCommand}" Margin="0,0,8,0" Padding="12,6"/>
-            <Button Content="Курьер" Command="{Binding ShowCourierCommand}" Margin="0,0,8,0" Padding="12,6"/>
-            <Button Content="Оператор" Command="{Binding ShowOperatorCommand}" Margin="0,0,8,0" Padding="12,6"/>
-            <Button Content="Админ" Command="{Binding ShowAdminCommand}" Padding="12,6"/>
-        </StackPanel>
+        <Border DockPanel.Dock="Top" Background="#2C3E50" Padding="12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Профиль" Padding="14,6" Margin="0,0,8,0"
+                            Background="#34495E" Foreground="White" BorderThickness="0"
+                            Command="{Binding OpenProfileCommand}"
+                            Visibility="{Binding IsClient, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Выйти" Padding="14,6"
+                            Background="#E74C3C" Foreground="White" BorderThickness="0"
+                            Command="{Binding LogoutCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding UserName}" Foreground="White"
+                           FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
         <ContentControl Content="{Binding CurrentPage}"/>
     </DockPanel>
 </Window>

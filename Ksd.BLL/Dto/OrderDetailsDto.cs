@@ -1,4 +1,6 @@
-﻿namespace Ksd.BLL.DTO;
+﻿using Ksd.BLL.Enums;
+
+namespace Ksd.BLL.DTO;
 
 public class OrderDetailsLineDto
 {
@@ -14,7 +16,7 @@ public class OrderDetailsDto
     public long Id { get; set; }
     public DateTime CreatedAt { get; set; }
     public string StatusName { get; set; } = "";
-    public string StatusCode { get; set; } = "";
+    public OrderStatus Status { get; set; }
     public string PickupAddress { get; set; } = "";
     public string DeliveryAddress { get; set; } = "";
     public DateTime? DesiredTime { get; set; }
@@ -25,5 +27,5 @@ public class OrderDetailsDto
     public decimal TotalSum { get; set; }
     public List<OrderDetailsLineDto> Lines { get; set; } = new();
 
-    public bool CanCancel => StatusCode == "new";
+    public bool CanCancel => Status == OrderStatus.New;
 }

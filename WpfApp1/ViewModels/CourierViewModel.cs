@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using Ksd.BLL.DTO;
+using Ksd.BLL.Enums;
 using Ksd.BLL.Services;
 using Ksd.PL.Infrastructure;
 
@@ -15,9 +16,9 @@ public class CourierViewModel : ViewModelBase
     {
         _orders = orders;
         _courierId = courierId;
-        StartCommand = new RelayCommand(p => Change(p, "in_transit"));
-        DeliveredCommand = new RelayCommand(p => Change(p, "delivered"));
-        NotDeliveredCommand = new RelayCommand(p => Change(p, "not_delivered"));
+        StartCommand = new RelayCommand(p => Change(p, OrderStatus.InTransit));
+        DeliveredCommand = new RelayCommand(p => Change(p, OrderStatus.Delivered));
+        NotDeliveredCommand = new RelayCommand(p => Change(p, OrderStatus.NotDelivered));
         Load();
     }
 
@@ -41,14 +42,14 @@ public class CourierViewModel : ViewModelBase
         }
     }
 
-    private void Change(object? parameter, string code)
+    private void Change(object? parameter, OrderStatus next)
     {
         if (parameter is not OrderListItemDto order)
         {
             return;
         }
 
-        var message = _orders.SetCourierStatus(order.Id, _courierId, code);
+        var message = _orders.SetCourierStatus(order.Id, _courierId, next);
         if (message != null)
         {
             Error = message;

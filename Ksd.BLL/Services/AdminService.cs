@@ -1,5 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Spreadsheet;
 using Ksd.BLL.DTO;
+using Ksd.BLL.Enums;
 using Ksd.DAL;
 using Ksd.DAL.Entities;
 using System;
@@ -70,9 +71,9 @@ namespace Ksd.BLL.Services
             return null;
         }
 
-        public string? RegisterStaff(string login, string password, string fullName, string roleCode, string? phone)
+        public string? RegisterStaff(string login, string password, string fullName, UserRole role, string? phone)
         {
-            if (roleCode is not ("courier" or "operator"))
+            if (role is not (UserRole.Courier or UserRole.Operator))
             {
                 return "Можно создать только курьера или оператора";
             }
@@ -87,8 +88,8 @@ namespace Ksd.BLL.Services
                 return "Такой логин уже есть";
             }
 
-            var role = _uow.Roles.GetByCode(roleCode);
-            if (role == null)
+            var dbRole = _uow.Roles.GetByCode(StatusMap.ToCode(role));
+            if (dbRole == null)
             {
                 return "Роль не найдена";
             }
@@ -98,17 +99,17 @@ namespace Ksd.BLL.Services
                 Login = login.Trim(),
                 Password = password,
                 Fullname = fullName.Trim(),
-                RoleId = role.Id
+                RoleId = dbRole.Id
             };
             _uow.Users.Add(user);
             _uow.SaveChanges();
 
-            if (roleCode == "courier")
+            if (role == UserRole.Courier)
             {
                 _uow.Couriers.Add(new Courier
                 {
                     UserId = user.Id,
-                    Phone = phone ?? "",
+                    Phone = phone ?? ""
                 });
                 _uow.SaveChanges();
             }
@@ -193,7 +194,7 @@ namespace Ksd.BLL.Services
             var cargoRate = _uow.Settings.GetCargoRate();
             var courier = _uow.Couriers.GetById(courierId);
 
-            var orders = _uow.Orders.GetByStatusCode("delivered")
+            var orders = _uow.Orders.GetByStatusCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Delivered))
                 .Where(o => o.CourierId == courierId)
                 .Where(o => o.Contract != null
                     && o.Contract.IssueDate >= from

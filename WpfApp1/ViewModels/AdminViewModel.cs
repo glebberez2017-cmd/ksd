@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using System.Linq;
 using Ksd.BLL.DTO;
+using Ksd.BLL.Enums;
 using Ksd.BLL.Services;
 using Ksd.PL.Infrastructure;
 
@@ -22,7 +23,7 @@ namespace Ksd.PL.ViewModels
         private string _staffName = "";
         private string _staffPhone = "";
         private string _staffEmail = "";
-        private string _staffRole = "courier";
+        private UserRole _staffRole = UserRole.Courier;
 
         private string _plate = "";
         private TransportTypeDto? _transportType;
@@ -113,8 +114,13 @@ namespace Ksd.PL.ViewModels
         public string StaffName { get => _staffName; set => Set(ref _staffName, value); }
         public string StaffPhone { get => _staffPhone; set => Set(ref _staffPhone, value); }
         public string StaffEmail { get => _staffEmail; set => Set(ref _staffEmail, value); }
-        public string StaffRole { get => _staffRole; set => Set(ref _staffRole, value); }
-        public string[] StaffRoles { get; } = { "courier", "operator" };
+        public UserRole StaffRole
+        {
+            get => _staffRole;
+            set => Set(ref _staffRole, value);
+        }
+
+        public UserRole[] StaffRoles { get; } = { UserRole.Courier, UserRole.Operator };
 
         public CargoTypeDto? SelectedType
         {
@@ -305,7 +311,7 @@ namespace Ksd.PL.ViewModels
             StaffPassword = "";
             StaffName = "";
             StaffPhone = "";
-            Message = StaffRole == "courier" ? "Курьер зарегистрирован" : "Оператор зарегистрирован";
+            Message = StaffRole == UserRole.Courier? "Курьер зарегистрирован": "Оператор зарегистрирован";
         }
 
         private void LoadTransports()

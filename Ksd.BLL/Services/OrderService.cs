@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Ksd.BLL.DTO;
+using Ksd.BLL.Enums;
 using Ksd.DAL;
 using Ksd.DAL.Entities;
 
@@ -14,7 +15,12 @@ namespace Ksd.BLL.Services
     public class OrderService
     {
         private readonly IUnitOfWork _uow;
-        private static readonly string[] BusyCodes = { "assigned", "in_transit", "not_delivered" };
+        private static readonly string[] BusyCodes =
+{
+    StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Assigned),
+    StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.InTransit),
+    StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.NotDelivered)
+};
 
         public OrderService(IUnitOfWork uow)
         {
@@ -30,7 +36,7 @@ namespace Ksd.BLL.Services
                 StatusName = order.Status.Name,
                 DeliveryAddress = order.DeliveryAddress ?? "",
                 TotalSum = order.TotalSum,
-                StatusCode = order.Status.Code,
+                Status = StatusMap.ToStatus(order.Status.Code),
             })
             .ToList();
         }
@@ -39,14 +45,20 @@ namespace Ksd.BLL.Services
         {
             var order = _uow.Orders.GetById(orderId);
             if (order == null || order.ClientId != clientId)
-                return "Заказ не найден.";
+            {
+                return "Заказ не найден";
+            }
 
-            if (order.Status.Code != "new")
-                return "Отменить можно только новый заказ.";
+            if (StatusMap.ToStatus(order.Status.Code) != Ksd.BLL.Enums.OrderStatus.New)
+            {
+                return "Отменить можно только новый заказ";
+            }
 
-            var status = _uow.OrderStatuses.GetByCode("cancelled");
+            var status = _uow.OrderStatuses.GetByCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Cancelled));
             if (status == null)
-                return "В базе нет статуса отмены";
+            {
+                return "Не найден статус";
+            }
 
             order.StatusId = status.Id;
             order.Status = status;
@@ -80,9 +92,11 @@ namespace Ksd.BLL.Services
             if (client == null)
                 return "Клиент не найден";
 
-            var status = _uow.OrderStatuses.GetByCode("new");
+            var status = _uow.OrderStatuses.GetByCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.New));
             if (status == null)
-                return "В базе нет статуса new.";
+            {
+                return "В базе нет статуса нового заказа";
+            }
 
             var kmRate = _uow.Settings.GetKmRate();
             decimal markupTotal = 0;
@@ -138,7 +152,7 @@ namespace Ksd.BLL.Services
                 Id = order.Id,
                 CreatedAt = order.CreatedAt,
                 StatusName = order.Status.Name,
-                StatusCode = order.Status.Code,
+                Status = StatusMap.ToStatus(order.Status.Code),
                 PickupAddress = order.PickupAddress,
                 DeliveryAddress = order.DeliveryAddress,
                 DesiredTime = order.DesiredTime,
@@ -158,16 +172,24 @@ namespace Ksd.BLL.Services
             };
         }
 
-        public string? Pay(long orderId, long userId)
+        public string? Pay(long orderId, long clientId)
         {
-            var order = _uow.Orders.GetByIdForClient(orderId, userId);
+            var order = _uow.Orders.GetById(orderId);
+            if (order == null || order.ClientId != clientId)
+            {
+                return "Заказ не найден";
+            }
 
-            if (order == null) return "Заказ не найден";
+            if (StatusMap.ToStatus(order.Status.Code) != Ksd.BLL.Enums.OrderStatus.New)
+            {
+                return "Оплатить можно только новый заказ";
+            }
 
-            if (order.Status.Code != "new") return "Оплатить можно только новый заказ";
-
-            var status = _uow.OrderStatuses.GetByCode("paid");
-            if (status == null) return "Не найден статус оплаты";
+            var status = _uow.OrderStatuses.GetByCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Paid));
+            if (status == null)
+            {
+                return "Не найден статус";
+            }
 
             order.StatusId = status.Id;
             order.Status = status;
@@ -178,11 +200,12 @@ namespace Ksd.BLL.Services
         public string? Assign(long orderId, long courierId, long transportId)
         {
             var order = _uow.Orders.GetById(orderId);
-            if (order == null) return "Заказ не найден";
+            if (StatusMap.ToStatus(order.Status.Code) != Ksd.BLL.Enums.OrderStatus.Paid)
+            {
+                return "Назначить можно только оплаченный заказ";
+            }
 
-            if (order.Status.Code != "paid") return "Назначть можно только оплаченный заказ";
-
-            var status = _uow.OrderStatuses.GetByCode("assigned");
+            var status = _uow.OrderStatuses.GetByCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Assigned));
             if (status == null) return "Статус назначения не найден";
 
             order.CourierId = courierId;
@@ -195,15 +218,15 @@ namespace Ksd.BLL.Services
 
         public List<OrderListItemDto> GetForOperator()
         {
-            var paid = _uow.Orders.GetByStatusCode("paid");
-            var assigned = _uow.Orders.GetByStatusCode("assigned");
+            var paid = _uow.Orders.GetByStatusCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Paid));
+            var assigned = _uow.Orders.GetByStatusCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Assigned));
 
             return paid.Concat(assigned).OrderBy(o => o.CreatedAt).Select(o => new OrderListItemDto
             {
                 Id = o.Id,
                 CreatedAt = o.CreatedAt,
                 StatusName = o.Status.Name,
-                StatusCode = o.Status.Code,
+                Status = StatusMap.ToStatus(o.Status.Code),
                 DeliveryAddress = o.DeliveryAddress,
                 TotalSum = o.TotalSum,
                 CourierName = o.Courier?.User?.Fullname ?? "",
@@ -250,19 +273,25 @@ namespace Ksd.BLL.Services
 
         public List<OrderListItemDto> GetForCourier(long courierId)
         {
-            return new[] { "assigned", "in_transit" }.SelectMany(code => _uow.Orders.GetByStatusCode(code)).Where(o => o.CourierId == courierId).OrderBy(o => o.CreatedAt).Select(o => new OrderListItemDto
+            var codes = new[]
             {
-                Id = o.Id,
-                CreatedAt = o.CreatedAt,
-                StatusName = o.Status.Name,
-                StatusCode = o.Status.Code,
-                DeliveryAddress = o.DeliveryAddress,
-                TotalSum = o.TotalSum
-            }).ToList();
+        StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Assigned),
+        StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.InTransit)
+    };
 
+            return codes.SelectMany(code => _uow.Orders.GetByStatusCode(code)).Where(o => o.CourierId == courierId).OrderBy(o => o.CreatedAt).Select(o => new OrderListItemDto
+                {
+                    Id = o.Id,
+                    CreatedAt = o.CreatedAt,
+                    StatusName = o.Status.Name,
+                    Status = StatusMap.ToStatus(o.Status.Code),
+                    DeliveryAddress = o.DeliveryAddress,
+                    TotalSum = o.TotalSum
+                })
+                .ToList();
         }
 
-        public string? SetCourierStatus(long orderId, long courierId, string statusCode)
+        public string? SetCourierStatus(long orderId, long courierId, Ksd.BLL.Enums.OrderStatus next)
         {
             var order = _uow.Orders.GetById(orderId);
             if (order == null || order.CourierId != courierId)
@@ -270,13 +299,18 @@ namespace Ksd.BLL.Services
                 return "Заказ не найден";
             }
 
-            var allowed = order.Status.Code == "assigned" && statusCode == "in_transit" || order.Status.Code == "in_transit" && (statusCode == "delivered" || statusCode == "not_delivered");
+            var current = StatusMap.ToStatus(order.Status.Code);
+
+            var allowed = current == Ksd.BLL.Enums.OrderStatus.Assigned && next == Ksd.BLL.Enums.OrderStatus.InTransit
+                || current == Ksd.BLL.Enums.OrderStatus.InTransit
+                    && (next == Ksd.BLL.Enums.OrderStatus.Delivered || next == Ksd.BLL.Enums.OrderStatus.NotDelivered);
+
             if (!allowed)
             {
                 return "Такой переход статуса нельзя";
             }
 
-            var status = _uow.OrderStatuses.GetByCode(statusCode);
+            var status = _uow.OrderStatuses.GetByCode(StatusMap.ToCode(next));
             if (status == null)
             {
                 return "Не найден статус";
@@ -285,7 +319,7 @@ namespace Ksd.BLL.Services
             order.StatusId = status.Id;
             order.Status = status;
 
-            if (statusCode == "delivered" && order.Contract == null)
+            if (next == Ksd.BLL.Enums.OrderStatus.Delivered && order.Contract == null)
             {
                 order.Contract = new Contract
                 {
@@ -297,12 +331,9 @@ namespace Ksd.BLL.Services
                     HandDate = DateTime.UtcNow
                 };
             }
-                _uow.SaveChanges();
-            if (statusCode == "delivered")
-            {
-                new ContractMailService().CreateAndSend(order);
-            }
+
+            _uow.SaveChanges();
             return null;
-            }
         }
+    }
     }

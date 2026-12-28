@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Ksd.BLL.DTO;
+using Ksd.BLL.Enums;
 using Ksd.DAL;
 using Ksd.DAL.Entities;
 
@@ -30,7 +31,7 @@ namespace Ksd.BLL.Services
                 UserId = user.Id,
                 Login = user.Login,
                 FullName = user.Fullname,
-                RoleCode = user.Role.Code
+                Role = StatusMap.ToRole(user.Role.Code)
             };
         }
 
@@ -40,8 +41,11 @@ namespace Ksd.BLL.Services
 
             if (_uow.Users.GetByLogin(dto.Login.Trim()) != null) return "Такой логин уже занят";
 
-            var role = _uow.Users.GetRoleByCode("Client");
-            if (role == null) return "В базе нет роли Client.";
+            var role = _uow.Users.GetRoleByCode(StatusMap.ToCode(UserRole.Client));
+            if (role == null)
+            {
+                return "В базе нет роли клиента";
+            }
 
             var user = new User
             {
