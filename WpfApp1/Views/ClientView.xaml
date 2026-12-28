@@ -74,6 +74,11 @@
                         <TextBox Height="35" Margin="0,0,0,10" VerticalContentAlignment="Center"
                                  Text="{Binding CargoName, UpdateSourceTrigger=PropertyChanged}"/>
 
+                        <TextBlock Text="Характеристика" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                        <TextBox Height="60" Margin="0,0,0,10" Padding="8" TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 Text="{Binding LineDescription, UpdateSourceTrigger=PropertyChanged}"/>
+
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -120,6 +125,7 @@
                               BorderBrush="#BDC3C7" BorderThickness="1">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Характеристика" Binding="{Binding Description}" Width="*"/>
                             <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="70"/>
                             <DataGridTextColumn Header="Товар" Binding="{Binding LineSum, StringFormat=N2}" Width="90"/>
                         </DataGrid.Columns>

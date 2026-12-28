@@ -23,6 +23,7 @@ public class CreateOrderViewModel : ViewModelBase
     private string _hour = "10";
     private string _minute = "00";
     private decimal? _distanceKm;
+    private string _lineDescription = "";
     private CargoTypeDto? _selectedType;
 
     public CreateOrderViewModel(OrderService orders, IDistanceService distance, Action back)
@@ -76,6 +77,11 @@ public class CreateOrderViewModel : ViewModelBase
     public string Hour { get => _hour; set => Set(ref _hour, value); }
     public string Minute { get => _minute; set => Set(ref _minute, value); }
     public CargoTypeDto? SelectedCargoType { get => _selectedType; set => Set(ref _selectedType, value); }
+    public string LineDescription
+    {
+        get => _lineDescription;
+        set => Set(ref _lineDescription, value);
+    }
 
     public RelayCommand AddLineCommand { get; }
     public RelayCommand CreateCommand { get; }
@@ -130,11 +136,14 @@ public class CreateOrderViewModel : ViewModelBase
             Quantity = quantity,
             Price = price,
             LineSum = price * quantity,
-            Markup = SelectedCargoType.Markup * quantity
+            Markup = SelectedCargoType.Markup * quantity,
+            Description = LineDescription.Trim(),
+
         });
         CargoName = "";
         Price = "";
         Error = "";
+        LineDescription = "";
         NotifyMoney();
     }
 
@@ -162,7 +171,8 @@ public class CreateOrderViewModel : ViewModelBase
                 Name = l.Name,
                 CargoTypeId = l.CargoTypeId,
                 Quantity = l.Quantity,
-                Price = l.Price
+                Price = l.Price,
+                Description = l.Description
             }).ToList()
         });
 
@@ -195,4 +205,5 @@ public class OrderDraftLine
     public decimal Price { get; set; }
     public decimal LineSum { get; set; }
     public decimal Markup { get; set; }
+    public string Description { get; set; } = "";
 }

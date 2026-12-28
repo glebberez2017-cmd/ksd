@@ -130,6 +130,7 @@ namespace Ksd.BLL.Services
                     Price = line.Price,
                     LineSum = line.Price * line.Quantity,
                     Markup = markup,
+                    Description = line.Description.Trim(),
                 });
             }
             var kmCost = Math.Round(dto.DistanceKm * kmRate, 2);
