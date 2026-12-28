@@ -13,6 +13,8 @@ namespace Ksd.DAL.Entities
         public string? Description { get; set; }
         public decimal Markup { get; set; }
 
+        public decimal PayCoefficient { get; set; }
+
         public ICollection<OrderLine> OrderLines { get; set; } = new List<OrderLine>();
     }
 }

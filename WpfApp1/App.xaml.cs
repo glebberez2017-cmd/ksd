@@ -7,7 +7,7 @@ namespace WpfApp1;
 public partial class App : Application
 {
     public const string ConnectionString =
-        "Host=localhost;Port=5432;Database=CSD;Username=postgres;Password=viktorfest03";
+        "Host=localhost;Port=5432;Database=CSD;Username=postgres;Password=postgres";
 
     public static IServiceProvider Services { get; private set; } = null!;
 

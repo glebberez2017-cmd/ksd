@@ -16,12 +16,6 @@
             <StackPanel>
                 <TextBlock Text="КСД (Админ)" Foreground="White" FontSize="22"
                            FontWeight="Bold" Margin="20,30,20,30"/>
-                <Button Content="Ставка за км" Margin="10,5" Height="45"
-                        Background="#34495E" Foreground="White" BorderThickness="0"
-                        Command="{Binding ShowRateCommand}"/>
-                <Button Content="Клиенты" Margin="10,5" Height="45"
-                        Background="#34495E" Foreground="White" BorderThickness="0"
-                        Command="{Binding ShowClientsCommand}"/>
                 <Button Content="Курьеры" Margin="10,5" Height="45"
                         Background="#34495E" Foreground="White" BorderThickness="0"
                         Command="{Binding ShowCouriersCommand}"/>
@@ -46,20 +40,30 @@
 
             <Border Grid.Row="0" Background="White" Padding="15" CornerRadius="8"
                     BorderBrush="#D5D8DC" BorderThickness="1" Margin="0,0,0,15">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Ставка за километр, ₽" VerticalAlignment="Center"
-                               FontWeight="SemiBold" Margin="0,0,10,0"/>
-                    <TextBox Width="100" Height="32" Padding="8,0" VerticalContentAlignment="Center"
-                             Text="{Binding KmRate, UpdateSourceTrigger=PropertyChanged}"/>
-                    <Button Content="Сохранить" Width="110" Height="32" Margin="10,0,0,0"
-                            Background="#2980B9" Foreground="White" BorderThickness="0"
-                            Command="{Binding SaveRateCommand}"/>
-                    <TextBlock Text="{Binding Message}" VerticalAlignment="Center"
-                               Margin="15,0,0,0" Foreground="#27AE60"/>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Ставка за километр, ₽" VerticalAlignment="Center"
+                                   FontWeight="SemiBold" Margin="0,0,10,0"/>
+                        <TextBox Width="100" Height="32" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding KmRate, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="Сохранить" Width="110" Height="32" Margin="10,0,0,0"
+                                Background="#2980B9" Foreground="White" BorderThickness="0"
+                                Command="{Binding SaveRateCommand}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="Ставка за груз, ₽" VerticalAlignment="Center"
+                                   FontWeight="SemiBold" Margin="0,0,10,0"/>
+                        <TextBox Width="100" Height="32" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding CargoRate, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="Сохранить" Width="110" Height="32" Margin="10,0,0,0"
+                                Background="#2980B9" Foreground="White" BorderThickness="0"
+                                Command="{Binding SaveCargoRateCommand}"/>
+                        <TextBlock Text="{Binding Message}" VerticalAlignment="Center"
+                                   Margin="15,0,0,0" Foreground="#27AE60"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
-            <!-- Типы груза -->
             <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
                     BorderBrush="#D5D8DC" BorderThickness="1"
                     Visibility="{Binding IsCargo, Converter={StaticResource BoolToVis}}">
@@ -89,99 +93,157 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Название" Margin="0,0,8,4"/>
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="Наценка, ₽" Margin="0,0,8,4"/>
-
                         <TextBox Grid.Row="1" Grid.Column="0" Height="34" Margin="0,0,8,0" Padding="8,0"
-             VerticalContentAlignment="Center"
-             Text="{Binding TypeName, UpdateSourceTrigger=PropertyChanged}"/>
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding TypeName, UpdateSourceTrigger=PropertyChanged}"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,8,0" Padding="8,0"
-             VerticalContentAlignment="Center"
-             Text="{Binding TypeMarkup, UpdateSourceTrigger=PropertyChanged}"/>
-
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding TypeMarkup, UpdateSourceTrigger=PropertyChanged}"/>
                         <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal">
                             <Button Content="Добавить" Width="100" Height="34" Margin="0,0,8,0"
-                Background="#27AE60" Foreground="White" BorderThickness="0"
-                Command="{Binding AddTypeCommand}"/>
+                                    Background="#27AE60" Foreground="White" BorderThickness="0"
+                                    Command="{Binding AddTypeCommand}"/>
                             <Button Content="Сохранить" Width="110" Height="34" Margin="0,0,8,0"
-                Background="#2980B9" Foreground="White" BorderThickness="0"
-                Command="{Binding SaveTypeCommand}"/>
+                                    Background="#2980B9" Foreground="White" BorderThickness="0"
+                                    Command="{Binding SaveTypeCommand}"/>
                             <Button Content="Удалить" Width="100" Height="34"
-                Background="#E74C3C" Foreground="White" BorderThickness="0"
-                Command="{Binding DeleteTypeCommand}"/>
+                                    Background="#E74C3C" Foreground="White" BorderThickness="0"
+                                    Command="{Binding DeleteTypeCommand}"/>
                         </StackPanel>
                     </Grid>
                 </Grid>
             </Border>
 
-            <!-- Остальные справочники пока заглушки -->
             <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
                     BorderBrush="#D5D8DC" BorderThickness="1"
-                    Visibility="{Binding IsClients, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="Справочник клиентов: скидки. Следующим шагом." FontSize="18"/>
-            </Border>
-            <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
-        BorderBrush="#D5D8DC" BorderThickness="1"
-        Visibility="{Binding IsCouriers, Converter={StaticResource BoolToVis}}">
+                    Visibility="{Binding IsCouriers, Converter={StaticResource BoolToVis}}">
                 <StackPanel MaxWidth="480" HorizontalAlignment="Left">
                     <TextBlock Text="Регистрация курьера или оператора"
-                   FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
-
+                               FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
                     <TextBlock Text="Логин"/>
                     <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                 Text="{Binding StaffLogin, UpdateSourceTrigger=PropertyChanged}"/>
-
+                             Text="{Binding StaffLogin, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="Пароль"/>
                     <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                 Text="{Binding StaffPassword, UpdateSourceTrigger=PropertyChanged}"/>
-
+                             Text="{Binding StaffPassword, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="ФИО"/>
                     <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                 Text="{Binding StaffName, UpdateSourceTrigger=PropertyChanged}"/>
-
+                             Text="{Binding StaffName, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="Роль"/>
                     <ComboBox Height="34" Margin="0,4,0,10" ItemsSource="{Binding StaffRoles}"
-                  SelectedItem="{Binding StaffRole}"/>
-
+                              SelectedItem="{Binding StaffRole}"/>
                     <TextBlock Text="Телефон"/>
                     <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                 Text="{Binding StaffPhone, UpdateSourceTrigger=PropertyChanged}"/>
-                    
+                             Text="{Binding StaffPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="Почта"/>
+                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                             Text="{Binding StaffEmail, UpdateSourceTrigger=PropertyChanged}"/>
                     <Button Content="Зарегистрировать" Height="38" Width="180" HorizontalAlignment="Left"
-                Background="#27AE60" Foreground="White" BorderThickness="0" FontWeight="Bold"
-                Command="{Binding RegisterStaffCommand}"/>
+                            Background="#27AE60" Foreground="White" BorderThickness="0" FontWeight="Bold"
+                            Command="{Binding RegisterStaffCommand}"/>
                 </StackPanel>
             </Border>
+
             <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
                     BorderBrush="#D5D8DC" BorderThickness="1"
                     Visibility="{Binding IsTransport, Converter={StaticResource BoolToVis}}">
-                <TextBlock Text="Транспорт. Следующим шагом." FontSize="18"/>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Справочник: транспорт" FontSize="20" FontWeight="Bold"/>
+                    <DataGrid Grid.Row="1" Margin="0,12" AutoGenerateColumns="False" IsReadOnly="True"
+                              ItemsSource="{Binding Transports}"
+                              SelectedItem="{Binding SelectedTransport}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
+                            <DataGridTextColumn Header="Номер" Binding="{Binding PlateNumber}" Width="*"/>
+                            <DataGridTextColumn Header="Тип" Binding="{Binding TypeName}" Width="200"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Номер" Margin="0,0,8,4"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Тип" Margin="0,0,8,4"/>
+                        <TextBox Grid.Row="1" Grid.Column="0" Height="34" Margin="0,0,8,0" Padding="8,0"
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding Plate, UpdateSourceTrigger=PropertyChanged}"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,8,0"
+                                  ItemsSource="{Binding TransportTypes}"
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding TransportType}"/>
+                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal">
+                            <Button Content="Добавить" Width="100" Height="34" Margin="0,0,8,0"
+                                    Background="#27AE60" Foreground="White" BorderThickness="0"
+                                    Command="{Binding AddTransportCommand}"/>
+                            <Button Content="Сохранить" Width="110" Height="34" Margin="0,0,8,0"
+                                    Background="#2980B9" Foreground="White" BorderThickness="0"
+                                    Command="{Binding SaveTransportCommand}"/>
+                            <Button Content="Удалить" Width="100" Height="34"
+                                    Background="#E74C3C" Foreground="White" BorderThickness="0"
+                                    Command="{Binding DeleteTransportCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
             </Border>
 
-            <!-- Отчёт, заготовка -->
             <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
                     BorderBrush="#D5D8DC" BorderThickness="1"
                     Visibility="{Binding IsReport, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <TextBlock Text="Отчёт по доставкам" FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <TextBlock Text="Период с:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <DatePicker Width="130" Margin="0,0,12,0"/>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Ведомость оплаты курьера" FontSize="20" FontWeight="Bold"/>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12">
+                        <TextBlock Text="Курьер:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox Width="220" Height="32" Margin="0,0,12,0"
+                                  ItemsSource="{Binding Couriers}"
+                                  DisplayMemberPath="Name"
+                                  SelectedItem="{Binding ReportCourier}"/>
+                        <TextBlock Text="с:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <DatePicker Width="130" Margin="0,0,12,0" SelectedDate="{Binding From}"/>
                         <TextBlock Text="по:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <DatePicker Width="130" Margin="0,0,12,0"/>
-                        <Button Content="Сформировать" Padding="14,6"
-                                Background="#27AE60" Foreground="White" BorderThickness="0"/>
+                        <DatePicker Width="130" Margin="0,0,12,0" SelectedDate="{Binding To}"/>
+                        <Button Content="Сформировать" Height="32" Padding="12,0"
+                                Background="#27AE60" Foreground="White" BorderThickness="0"
+                                Command="{Binding BuildReportCommand}"/>
                     </StackPanel>
-                    <DataGrid Height="220" AutoGenerateColumns="False" IsReadOnly="True">
+
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding ReportRows}"
+                              AutoGenerateColumns="False" IsReadOnly="True">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Курьер" Width="*"/>
-                            <DataGridTextColumn Header="Доставок" Width="120"/>
-                            <DataGridTextColumn Header="Сумма" Width="120"/>
-                            <DataGridTextColumn Header="Километраж" Width="120"/>
+                            <DataGridTextColumn Header="Дата" Binding="{Binding DeliveredAt, StringFormat=dd.MM.yyyy}" Width="100"/>
+                            <DataGridTextColumn Header="Заказ" Binding="{Binding OrderId}" Width="70"/>
+                            <DataGridTextColumn Header="Адрес" Binding="{Binding Address}" Width="*"/>
+                            <DataGridTextColumn Header="Грузов" Binding="{Binding CargoCount}" Width="70"/>
+                            <DataGridTextColumn Header="Км" Binding="{Binding DistanceKm}" Width="60"/>
+                            <DataGridTextColumn Header="Коэф." Binding="{Binding Coefficient}" Width="70"/>
+                            <DataGridTextColumn Header="Оплата" Binding="{Binding Pay, StringFormat=N2}" Width="90"/>
                         </DataGrid.Columns>
                     </DataGrid>
-                </StackPanel>
+
+                    <TextBlock Grid.Row="3" Margin="0,10,0,0" FontSize="16" FontWeight="Bold"
+                               HorizontalAlignment="Right"
+                               Text="{Binding ReportTotal, StringFormat=Итого: {0:N2} ₽}"/>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

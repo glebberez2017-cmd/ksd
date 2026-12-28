@@ -10,5 +10,7 @@ namespace Ksd.DAL.Entities
     {
         public short Id { get; set; }
         public decimal KmRate { get; set; }
+
+        public decimal CargoRate { get; set; }
     }
 }

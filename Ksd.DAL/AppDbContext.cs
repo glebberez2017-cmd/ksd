@@ -96,6 +96,7 @@ namespace Ksd.DAL
                 e.Property(x => x.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
                 e.Property(x => x.Description).HasColumnName("description");
                 e.Property(x => x.Markup).HasColumnName("markup").HasPrecision(12, 2);
+                e.Property(x =>x.PayCoefficient).HasColumnName("pay_coefficient");
             });
 
             modelBuilder.Entity<TransportType>(e =>
@@ -182,6 +183,8 @@ namespace Ksd.DAL
                 e.HasKey(x => x.Id);
                 e.Property(x => x.Id).HasColumnName("id");
                 e.Property(x => x.KmRate).HasColumnName("km_rate").HasPrecision(10,2);
+                e.Property(x => x.CargoRate).HasColumnName("cargo_rate");
+
             });
         }
 

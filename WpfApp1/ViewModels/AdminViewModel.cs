@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using System.Linq;
 using Ksd.BLL.DTO;
 using Ksd.BLL.Services;
 using Ksd.PL.Infrastructure;
@@ -9,6 +10,7 @@ namespace Ksd.PL.ViewModels
     {
         private readonly AdminService _admin;
         private decimal _kmRate;
+        private decimal _cargoRate;
         private string _message = "";
         private string _section = "cargo";
         private string _typeName = "";
@@ -22,12 +24,23 @@ namespace Ksd.PL.ViewModels
         private string _staffEmail = "";
         private string _staffRole = "courier";
 
+        private string _plate = "";
+        private TransportTypeDto? _transportType;
+        private TransportAdminDto? _selectedTransport;
+
+        private CourierPickDto? _reportCourier;
+        private DateTime? _from = DateTime.Today.AddMonths(-1);
+        private DateTime? _to = DateTime.Today;
+        private decimal _reportTotal;
+
         public AdminViewModel(AdminService admin)
         {
             _admin = admin;
             KmRate = _admin.GetKmRate();
+            CargoRate = _admin.GetCargoRate();
 
             SaveRateCommand = new RelayCommand(_ => SaveRate());
+            SaveCargoRateCommand = new RelayCommand(_ => SaveCargoRate());
             ShowCargoCommand = new RelayCommand(_ => Show("cargo"));
             ShowClientsCommand = new RelayCommand(_ => Show("clients"));
             ShowCouriersCommand = new RelayCommand(_ => Show("couriers"));
@@ -40,10 +53,23 @@ namespace Ksd.PL.ViewModels
             DeleteTypeCommand = new RelayCommand(_ => DeleteType());
 
             RegisterStaffCommand = new RelayCommand(_ => RegisterStaff());
+
+            AddTransportCommand = new RelayCommand(_ => AddTransport());
+            SaveTransportCommand = new RelayCommand(_ => SaveTransport());
+            DeleteTransportCommand = new RelayCommand(_ => DeleteTransport());
+
+            BuildReportCommand = new RelayCommand(_ => BuildReport());
+
+            LoadTransports();
             LoadTypes();
+            LoadCouriers();
         }
 
         public ObservableCollection<CargoTypeDto> CargoTypes { get; } = new();
+        public ObservableCollection<TransportAdminDto> Transports { get; } = new();
+        public ObservableCollection<TransportTypeDto> TransportTypes { get; } = new();
+        public ObservableCollection<CourierPickDto> Couriers { get; } = new();
+        public ObservableCollection<PayrollRowDto> ReportRows { get; } = new();
 
         public bool IsCargo => _section == "cargo";
         public bool IsClients => _section == "clients";
@@ -56,6 +82,12 @@ namespace Ksd.PL.ViewModels
         {
             get => _kmRate;
             set => Set(ref _kmRate, value);
+        }
+
+        public decimal CargoRate
+        {
+            get => _cargoRate;
+            set => Set(ref _cargoRate, value);
         }
 
         public string Message
@@ -84,7 +116,6 @@ namespace Ksd.PL.ViewModels
         public string StaffRole { get => _staffRole; set => Set(ref _staffRole, value); }
         public string[] StaffRoles { get; } = { "courier", "operator" };
 
-
         public CargoTypeDto? SelectedType
         {
             get => _selectedType;
@@ -100,7 +131,59 @@ namespace Ksd.PL.ViewModels
             }
         }
 
+        public string Plate
+        {
+            get => _plate;
+            set => Set(ref _plate, value);
+        }
+
+        public TransportTypeDto? TransportType
+        {
+            get => _transportType;
+            set => Set(ref _transportType, value);
+        }
+
+        public TransportAdminDto? SelectedTransport
+        {
+            get => _selectedTransport;
+            set
+            {
+                if (!Set(ref _selectedTransport, value) || value == null)
+                {
+                    return;
+                }
+
+                Plate = value.PlateNumber;
+                TransportType = TransportTypes.FirstOrDefault(t => t.Id == value.TypeId);
+            }
+        }
+
+        public CourierPickDto? ReportCourier
+        {
+            get => _reportCourier;
+            set => Set(ref _reportCourier, value);
+        }
+
+        public DateTime? From
+        {
+            get => _from;
+            set => Set(ref _from, value);
+        }
+
+        public DateTime? To
+        {
+            get => _to;
+            set => Set(ref _to, value);
+        }
+
+        public decimal ReportTotal
+        {
+            get => _reportTotal;
+            set => Set(ref _reportTotal, value);
+        }
+
         public RelayCommand SaveRateCommand { get; }
+        public RelayCommand SaveCargoRateCommand { get; }
         public RelayCommand ShowCargoCommand { get; }
         public RelayCommand ShowClientsCommand { get; }
         public RelayCommand ShowCouriersCommand { get; }
@@ -110,8 +193,11 @@ namespace Ksd.PL.ViewModels
         public RelayCommand AddTypeCommand { get; }
         public RelayCommand SaveTypeCommand { get; }
         public RelayCommand DeleteTypeCommand { get; }
-
         public RelayCommand RegisterStaffCommand { get; }
+        public RelayCommand AddTransportCommand { get; }
+        public RelayCommand SaveTransportCommand { get; }
+        public RelayCommand DeleteTransportCommand { get; }
+        public RelayCommand BuildReportCommand { get; }
 
         private void Show(string section)
         {
@@ -134,6 +220,18 @@ namespace Ksd.PL.ViewModels
 
             _admin.SetKmRate(KmRate);
             Message = "Ставка сохранена";
+        }
+
+        private void SaveCargoRate()
+        {
+            if (CargoRate <= 0)
+            {
+                Message = "Ставка за груз должна быть больше нуля";
+                return;
+            }
+
+            _admin.SetCargoRate(CargoRate);
+            Message = "Ставка за груз сохранена";
         }
 
         private void LoadTypes()
@@ -194,7 +292,8 @@ namespace Ksd.PL.ViewModels
 
         private void RegisterStaff()
         {
-            var error = _admin.RegisterStaff(StaffLogin, StaffPassword, StaffName, StaffRole, StaffPhone);
+            var error = _admin.RegisterStaff(
+                StaffLogin, StaffPassword, StaffName, StaffRole, StaffPhone);
 
             if (error != null)
             {
@@ -207,6 +306,96 @@ namespace Ksd.PL.ViewModels
             StaffName = "";
             StaffPhone = "";
             Message = StaffRole == "courier" ? "Курьер зарегистрирован" : "Оператор зарегистрирован";
+        }
+
+        private void LoadTransports()
+        {
+            TransportTypes.Clear();
+            foreach (var type in _admin.GetTransportTypes())
+            {
+                TransportTypes.Add(type);
+            }
+
+            Transports.Clear();
+            foreach (var transport in _admin.GetTransports())
+            {
+                Transports.Add(transport);
+            }
+        }
+
+        private void AddTransport()
+        {
+            if (string.IsNullOrWhiteSpace(Plate) || TransportType == null)
+            {
+                Message = "Укажите номер и тип";
+                return;
+            }
+
+            _admin.AddTransport(Plate.Trim(), TransportType.Id);
+            Plate = "";
+            Message = "Транспорт добавлен";
+            LoadTransports();
+        }
+
+        private void SaveTransport()
+        {
+            if (SelectedTransport == null || TransportType == null)
+            {
+                Message = "Выберите транспорт и тип";
+                return;
+            }
+
+            _admin.UpdateTransport(SelectedTransport.Id, Plate.Trim(), TransportType.Id);
+            Message = "Транспорт сохранён";
+            LoadTransports();
+        }
+
+        private void DeleteTransport()
+        {
+            if (SelectedTransport == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var error = _admin.DeleteTransport(SelectedTransport.Id);
+                Message = error ?? "Транспорт удалён";
+                LoadTransports();
+            }
+            catch
+            {
+                Message = "Транспорт назначен на заказ, удалить нельзя";
+            }
+        }
+
+        private void LoadCouriers()
+        {
+            Couriers.Clear();
+            foreach (var courier in _admin.GetCouriers())
+            {
+                Couriers.Add(courier);
+            }
+        }
+
+        private void BuildReport()
+        {
+            if (ReportCourier == null || From == null || To == null)
+            {
+                Message = "Выберите курьера и период";
+                return;
+            }
+
+            var report = _admin.GetPayroll(ReportCourier.Id, From.Value, To.Value);
+            ReportRows.Clear();
+            foreach (var row in report.Rows)
+            {
+                ReportRows.Add(row);
+            }
+
+            ReportTotal = report.Total;
+            var path = PayrollPdf.Save(report, From.Value, To.Value);
+            Message = "Отчёт сохранён: " + path;
         }
     }
 }

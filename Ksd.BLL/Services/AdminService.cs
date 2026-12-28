@@ -115,5 +115,113 @@ namespace Ksd.BLL.Services
 
             return null;
         }
+
+        public List<TransportAdminDto> GetTransports()
+        {
+            return _uow.Transports.GetAll()
+                .Select(t => new TransportAdminDto
+                {
+                    Id = t.Id,
+                    PlateNumber = t.PlateNumber,
+                    TypeId = t.TransportTypeId,
+                    TypeName = t.TransportType.Name
+                })
+                .ToList();
+        }
+
+        public List<TransportTypeDto> GetTransportTypes()
+        {
+            return _uow.TransportTypes.GetAll()
+                .Select(t => new TransportTypeDto { Id = t.Id, Name = t.Name })
+                .ToList();
+        }
+
+        public void AddTransport(string plate, short typeId)
+        {
+            _uow.Transports.Add(new Transport
+            {
+                PlateNumber = plate,
+                TransportTypeId = typeId
+            });
+            _uow.SaveChanges();
+        }
+
+        public void UpdateTransport(long id, string plate, short typeId)
+        {
+            var transport = _uow.Transports.GetById(id);
+            if (transport == null)
+            {
+                return;
+            }
+
+            transport.PlateNumber = plate;
+            transport.TransportTypeId = typeId;
+            _uow.SaveChanges();
+        }
+
+        public string? DeleteTransport(long id)
+        {
+            var transport = _uow.Transports.GetById(id);
+            if (transport == null)
+            {
+                return "Транспорт не найден";
+            }
+
+            _uow.Transports.Remove(transport);
+            _uow.SaveChanges();
+            return null;
+        }
+
+        public decimal GetCargoRate() => _uow.Settings.GetCargoRate();
+
+        public void SetCargoRate(decimal rate)
+        {
+            _uow.Settings.SetCargoRate(rate);
+            _uow.SaveChanges();
+        }
+
+        public List<CourierPickDto> GetCouriers()
+        {
+            return _uow.Couriers.GetAll()
+                .Select(c => new CourierPickDto { Id = c.UserId, Name = c.User.Fullname })
+                .ToList();
+        }
+
+        public PayrollDto GetPayroll(long courierId, DateTime from, DateTime to)
+        {
+            var kmRate = _uow.Settings.GetKmRate();
+            var cargoRate = _uow.Settings.GetCargoRate();
+            var courier = _uow.Couriers.GetById(courierId);
+
+            var orders = _uow.Orders.GetByStatusCode("delivered")
+                .Where(o => o.CourierId == courierId)
+                .Where(o => o.Contract != null
+                    && o.Contract.IssueDate >= from
+                    && o.Contract.IssueDate < to.Date.AddDays(1))
+                .OrderBy(o => o.Contract!.IssueDate);
+
+            var rows = orders.Select(o =>
+            {
+                var count = o.Lines.Count;
+                var coef = o.Lines.Count == 0 ? 1m : o.Lines.Max(l => l.CargoType.PayCoefficient);
+                var pay = count * cargoRate * coef + o.DistanceKm * kmRate;
+                return new PayrollRowDto
+                {
+                    OrderId = o.Id,
+                    DeliveredAt = o.Contract!.IssueDate,
+                    Address = o.DeliveryAddress,
+                    CargoCount = count,
+                    DistanceKm = (decimal)o.DistanceKm,
+                    Coefficient = coef,
+                    Pay = (decimal)pay
+                };
+            }).ToList();
+
+            return new PayrollDto
+            {
+                CourierName = courier?.User.Fullname ?? "",
+                Rows = rows
+            };
+        }
     }
 }

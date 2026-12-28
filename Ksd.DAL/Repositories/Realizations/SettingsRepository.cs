@@ -26,5 +26,16 @@ namespace Ksd.DAL.Repositories.Realizations
             var setting = _context.Settings.Single(s => s.Id == 1);
             setting.KmRate = rate;
         }
+
+        public decimal GetCargoRate()
+        {
+            return _context.Settings.Single(s => s.Id == 1).CargoRate;
+        }
+
+        public void SetCargoRate(decimal rate)
+        {
+            var setting = _context.Settings.Single(s => s.Id == 1);
+            setting.CargoRate = rate;
+        }
     }
 }
