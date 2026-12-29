@@ -43,7 +43,7 @@ public static class StatusMap
         _ => throw new ArgumentException("Неизвестная роль: " + code)
     };
 
-    public static string ToCode(UserRole role) => role switch
+    public static string ToRoleCode(UserRole role) => role switch
     {
         UserRole.Client => "Client",
         UserRole.Courier => "courier",

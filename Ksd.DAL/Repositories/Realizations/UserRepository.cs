@@ -24,12 +24,12 @@ namespace Ksd.DAL.Repositories.Realizations
 
         public User? GetById(long id)
         {
-            return _context.Users.Include(u=>u.Role).Include(u => u.Client).Include(u => u.Courier).FirstOrDefault(u=>u.Id==id);
+            return _context.Users.Include(u => u.Role).Include(u => u.Courier).FirstOrDefault(u => u.Id == id);
         }
 
         public List<User> GetAll()
         {
-            return _context.Users.Include(u=>u.Role).OrderBy(u=>u.Fullname).ToList();
+            return _context.Users.Include(u => u.Role).Include(u => u.Courier).OrderBy(u => u.Fullname).ToList();
         }
 
         public Role? GetRoleByCode(string code)

@@ -81,12 +81,14 @@
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
                             <DataGridTextColumn Header="Наценка, ₽" Binding="{Binding Markup}" Width="140"/>
+                            <DataGridTextColumn Header="Коэф. оплаты" Binding="{Binding PayCoefficient, StringFormat=N2}" Width="140"/>
                         </DataGrid.Columns>
                     </DataGrid>
                     <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="220"/>
                             <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="120"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
@@ -95,13 +97,17 @@
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Название" Margin="0,0,8,4"/>
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="Наценка, ₽" Margin="0,0,8,4"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Коэф. оплаты" Margin="0,0,8,4"/>
                         <TextBox Grid.Row="1" Grid.Column="0" Height="34" Margin="0,0,8,0" Padding="8,0"
                                  VerticalContentAlignment="Center"
                                  Text="{Binding TypeName, UpdateSourceTrigger=PropertyChanged}"/>
                         <TextBox Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,8,0" Padding="8,0"
                                  VerticalContentAlignment="Center"
                                  Text="{Binding TypeMarkup, UpdateSourceTrigger=PropertyChanged}"/>
-                        <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal">
+                        <TextBox Grid.Row="1" Grid.Column="2" Height="34" Margin="0,0,8,0" Padding="8,0"
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding TypeCoefficient, UpdateSourceTrigger=PropertyChanged}"/>
+                        <StackPanel Grid.Row="1" Grid.Column="3" Orientation="Horizontal">
                             <Button Content="Добавить" Width="100" Height="34" Margin="0,0,8,0"
                                     Background="#27AE60" Foreground="White" BorderThickness="0"
                                     Command="{Binding AddTypeCommand}"/>
@@ -119,31 +125,60 @@
             <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"
                     BorderBrush="#D5D8DC" BorderThickness="1"
                     Visibility="{Binding IsCouriers, Converter={StaticResource BoolToVis}}">
-                <StackPanel MaxWidth="480" HorizontalAlignment="Left">
-                    <TextBlock Text="Регистрация курьера или оператора"
-                               FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
-                    <TextBlock Text="Логин"/>
-                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                             Text="{Binding StaffLogin, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Пароль"/>
-                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                             Text="{Binding StaffPassword, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="ФИО"/>
-                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                             Text="{Binding StaffName, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Роль"/>
-                    <ComboBox Height="34" Margin="0,4,0,10" ItemsSource="{Binding StaffRoles}"
-                              SelectedItem="{Binding StaffRole}"/>
-                    <TextBlock Text="Телефон"/>
-                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                             Text="{Binding StaffPhone, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Text="Почта"/>
-                    <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
-                             Text="{Binding StaffEmail, UpdateSourceTrigger=PropertyChanged}"/>
-                    <Button Content="Зарегистрировать" Height="38" Width="180" HorizontalAlignment="Left"
-                            Background="#27AE60" Foreground="White" BorderThickness="0" FontWeight="Bold"
-                            Command="{Binding RegisterStaffCommand}"/>
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="360"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                        <TextBlock Text="Сотрудники" FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
+                        <DataGrid ItemsSource="{Binding Staff}" SelectedItem="{Binding SelectedStaff}"
+                                  AutoGenerateColumns="False" IsReadOnly="True" Height="220">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Логин" Binding="{Binding Login}" Width="120"/>
+                                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="*"/>
+                                <DataGridTextColumn Header="Роль" Binding="{Binding Role}" Width="100"/>
+                                <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="140"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="ФИО" Margin="0,12,0,4"/>
+                        <TextBox Height="34" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Телефон" Margin="0,8,0,4"/>
+                        <TextBox Height="34" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding EditPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Новый пароль" Margin="0,8,0,4"/>
+                        <TextBox Height="34" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding EditPassword, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="Сохранить" Width="120" Height="34" Margin="0,10,0,0"
+                                HorizontalAlignment="Left" Background="#2980B9" Foreground="White"
+                                BorderThickness="0" Command="{Binding SaveStaffCommand}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Регистрация" FontSize="20" FontWeight="Bold" Margin="0,0,0,12"/>
+                        <TextBlock Text="Логин"/>
+                        <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding StaffLogin, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Пароль"/>
+                        <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding StaffPassword, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="ФИО"/>
+                        <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding StaffName, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Роль"/>
+                        <ComboBox Height="34" Margin="0,4,0,10" ItemsSource="{Binding StaffRoles}"
+                                  SelectedItem="{Binding StaffRole}"/>
+                        <TextBlock Text="Телефон"/>
+                        <TextBox Height="34" Margin="0,4,0,10" Padding="8,0" VerticalContentAlignment="Center"
+                                 Text="{Binding StaffPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Content="Зарегистрировать" Height="38" Width="180" HorizontalAlignment="Left"
+                                Background="#27AE60" Foreground="White" BorderThickness="0" FontWeight="Bold"
+                                Command="{Binding RegisterStaffCommand}"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <Border Grid.Row="1" Background="White" Padding="15" CornerRadius="8"

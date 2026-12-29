@@ -33,6 +33,12 @@ namespace Ksd.PL.ViewModels
         private DateTime? _from = DateTime.Today.AddMonths(-1);
         private DateTime? _to = DateTime.Today;
         private decimal _reportTotal;
+        private decimal _typeCoefficient = 1;
+
+        private StaffDto? _selectedStaff;
+        private string _editName = "";
+        private string _editPhone = "";
+        private string _editPassword = "";
 
         public AdminViewModel(AdminService admin)
         {
@@ -61,9 +67,12 @@ namespace Ksd.PL.ViewModels
 
             BuildReportCommand = new RelayCommand(_ => BuildReport());
 
+            SaveStaffCommand = new RelayCommand(_ => SaveStaff());
+
             LoadTransports();
             LoadTypes();
             LoadCouriers();
+            LoadStaff();
         }
 
         public ObservableCollection<CargoTypeDto> CargoTypes { get; } = new();
@@ -71,6 +80,7 @@ namespace Ksd.PL.ViewModels
         public ObservableCollection<TransportTypeDto> TransportTypes { get; } = new();
         public ObservableCollection<CourierPickDto> Couriers { get; } = new();
         public ObservableCollection<PayrollRowDto> ReportRows { get; } = new();
+        public ObservableCollection<StaffDto> Staff { get; } = new();
 
         public bool IsCargo => _section == "cargo";
         public bool IsClients => _section == "clients";
@@ -122,6 +132,11 @@ namespace Ksd.PL.ViewModels
 
         public UserRole[] StaffRoles { get; } = { UserRole.Courier, UserRole.Operator };
 
+        public decimal TypeCoefficient
+        {
+            get => _typeCoefficient;
+            set => Set(ref _typeCoefficient, value);
+        }
         public CargoTypeDto? SelectedType
         {
             get => _selectedType;
@@ -134,6 +149,7 @@ namespace Ksd.PL.ViewModels
 
                 TypeName = value.Name;
                 TypeMarkup = value.Markup;
+                TypeCoefficient = value.PayCoefficient;
             }
         }
 
@@ -188,6 +204,22 @@ namespace Ksd.PL.ViewModels
             set => Set(ref _reportTotal, value);
         }
 
+        public StaffDto? SelectedStaff
+        {
+            get => _selectedStaff;
+            set
+            {
+                if (!Set(ref _selectedStaff, value) || value == null) return;
+                EditName = value.FullName;
+                EditPhone = value.Phone;
+                EditPassword = "";
+            }
+        }
+
+        public string EditName { get => _editName; set => Set(ref _editName, value); }
+        public string EditPhone { get => _editPhone; set => Set(ref _editPhone, value); }
+        public string EditPassword { get => _editPassword; set => Set(ref _editPassword, value); }
+
         public RelayCommand SaveRateCommand { get; }
         public RelayCommand SaveCargoRateCommand { get; }
         public RelayCommand ShowCargoCommand { get; }
@@ -204,6 +236,8 @@ namespace Ksd.PL.ViewModels
         public RelayCommand SaveTransportCommand { get; }
         public RelayCommand DeleteTransportCommand { get; }
         public RelayCommand BuildReportCommand { get; }
+
+        public RelayCommand SaveStaffCommand { get; }
 
         private void Show(string section)
         {
@@ -256,8 +290,7 @@ namespace Ksd.PL.ViewModels
                 Message = "Укажите название и наценку";
                 return;
             }
-
-            _admin.AddCargoType(TypeName.Trim(), TypeMarkup);
+            _admin.AddCargoType(TypeName.Trim(), TypeMarkup, TypeCoefficient);
             TypeName = "";
             TypeMarkup = 0;
             Message = "Тип добавлен";
@@ -272,7 +305,7 @@ namespace Ksd.PL.ViewModels
                 return;
             }
 
-            _admin.UpdateCargoType(SelectedType.Id, TypeName.Trim(), TypeMarkup);
+            _admin.UpdateCargoType(SelectedType.Id, TypeName.Trim(), TypeMarkup, TypeCoefficient);
             Message = "Тип сохранён";
             LoadTypes();
         }
@@ -402,6 +435,27 @@ namespace Ksd.PL.ViewModels
             ReportTotal = report.Total;
             var path = PayrollPdf.Save(report, From.Value, To.Value);
             Message = "Отчёт сохранён: " + path;
+        }
+
+        private void LoadStaff()
+        {
+            Staff.Clear();
+            foreach (var item in _admin.GetStaff())
+                Staff.Add(item);
+        }
+
+        private void SaveStaff()
+        {
+            if (SelectedStaff == null)
+            {
+                Message = "Выберите сотрудника";
+                return;
+            }
+
+            _admin.UpdateStaff(SelectedStaff.Id, EditName, EditPhone, EditPassword);
+            EditPassword = "";
+            Message = "Сохранено";
+            LoadStaff();
         }
     }
 }

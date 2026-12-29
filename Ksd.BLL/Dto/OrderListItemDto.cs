@@ -18,9 +18,17 @@ namespace Ksd.BLL.DTO
         public string CourierName { get; set; } = "";
         public string TransportName { get; set; } = "";
 
+        public string PickupAddress { get; set; } = "";
+        public decimal? DistanceKm { get; set; }
+        public DateTime? DesiredTime { get; set; }
+        public string ClientPhone { get; set; } = "";
+        public List<string> Lines { get; set; } = new();
+        public string Comment { get; set; } = "";
+
         public bool CanCancel => Status == OrderStatus.New;
         public bool CanPay => Status == OrderStatus.New;
         public bool CanStart => Status == OrderStatus.Assigned;
         public bool CanFinish => Status == OrderStatus.InTransit;
+        public bool CanAssign => Status == OrderStatus.Paid || Status == OrderStatus.Assigned;
     }
 }

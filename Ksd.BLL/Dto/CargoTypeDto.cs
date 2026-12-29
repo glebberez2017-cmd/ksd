@@ -11,5 +11,7 @@ namespace Ksd.BLL.DTO
         public short Id { get; set; }
         public string Name { get; set; } = "";
         public decimal Markup { get; set; }
+
+        public decimal PayCoefficient { get; set; }
     }
 }

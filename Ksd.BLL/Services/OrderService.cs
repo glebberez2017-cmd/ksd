@@ -15,16 +15,17 @@ namespace Ksd.BLL.Services
     public class OrderService
     {
         private readonly IUnitOfWork _uow;
+        private readonly ContractMailService _mail;
         private static readonly string[] BusyCodes =
 {
     StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Assigned),
-    StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.InTransit),
-    StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.NotDelivered)
+    StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.InTransit)
 };
 
-        public OrderService(IUnitOfWork uow)
+        public OrderService(IUnitOfWork uow, ContractMailService mail)
         {
             _uow = uow;
+            _mail = mail;
         }
 
         public List<OrderListItemDto> GetForClient(long clientId)
@@ -201,13 +202,22 @@ namespace Ksd.BLL.Services
         public string? Assign(long orderId, long courierId, long transportId)
         {
             var order = _uow.Orders.GetById(orderId);
-            if (StatusMap.ToStatus(order.Status.Code) != Ksd.BLL.Enums.OrderStatus.Paid)
+            if (order == null)
             {
-                return "Назначить можно только оплаченный заказ";
+                return "Заказ не найден";
+            }
+
+            var current = StatusMap.ToStatus(order.Status.Code);
+            if (current != Ksd.BLL.Enums.OrderStatus.Paid && current != Ksd.BLL.Enums.OrderStatus.Assigned)
+            {
+                return "Назначить можно только оплаченный или уже назначенный заказ";
             }
 
             var status = _uow.OrderStatuses.GetByCode(StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.Assigned));
-            if (status == null) return "Статус назначения не найден";
+            if (status == null)
+            {
+                return "Статус назначения не найден";
+            }
 
             order.CourierId = courierId;
             order.TransportId = transportId;
@@ -229,13 +239,20 @@ namespace Ksd.BLL.Services
                 StatusName = o.Status.Name,
                 Status = StatusMap.ToStatus(o.Status.Code),
                 DeliveryAddress = o.DeliveryAddress,
+                PickupAddress = o.PickupAddress ?? "",
+                DistanceKm = o.DistanceKm,
+                DesiredTime = o.DesiredTime?.ToLocalTime(),
+                ClientPhone = o.Client?.Phone ?? "",
                 TotalSum = o.TotalSum,
                 CourierName = o.Courier?.User?.Fullname ?? "",
                 TransportName = o.Transport == null
-    ? ""
-    : o.Transport.PlateNumber + " · " + (o.Transport.TransportType?.Name ?? "")
+                    ? ""
+                    : o.Transport.PlateNumber + " · " + (o.Transport.TransportType?.Name ?? ""),
+                Lines = o.Lines.Select(l =>
+                    l.Name
+                    + (string.IsNullOrWhiteSpace(l.Description) ? "" : " — " + l.Description)
+                    + ", " + l.Quantity + " шт.").ToList()
             }).ToList();
-
         }
 
         public List<CourierPickDto> GetCouriers()
@@ -280,14 +297,27 @@ namespace Ksd.BLL.Services
         StatusMap.ToCode(Ksd.BLL.Enums.OrderStatus.InTransit)
     };
 
-            return codes.SelectMany(code => _uow.Orders.GetByStatusCode(code)).Where(o => o.CourierId == courierId).OrderBy(o => o.CreatedAt).Select(o => new OrderListItemDto
+            return codes
+                .SelectMany(code => _uow.Orders.GetByStatusCode(code))
+                .Where(o => o.CourierId == courierId)
+                .OrderBy(o => o.CreatedAt)
+                .Select(o => new OrderListItemDto
                 {
                     Id = o.Id,
                     CreatedAt = o.CreatedAt,
                     StatusName = o.Status.Name,
                     Status = StatusMap.ToStatus(o.Status.Code),
                     DeliveryAddress = o.DeliveryAddress,
-                    TotalSum = o.TotalSum
+                    PickupAddress = o.PickupAddress ?? "",
+                    DistanceKm = o.DistanceKm,
+                    DesiredTime = o.DesiredTime?.ToLocalTime(),
+                    ClientPhone = o.Client?.Phone ?? "",
+                    Comment = o.Comment ?? "",
+                    TotalSum = o.TotalSum,
+                    Lines = o.Lines.Select(l =>
+                        l.Name
+                        + (string.IsNullOrWhiteSpace(l.Description) ? "" : " — " + l.Description)
+                        + ", " + l.Quantity + " шт.").ToList()
                 })
                 .ToList();
         }
@@ -334,6 +364,19 @@ namespace Ksd.BLL.Services
             }
 
             _uow.SaveChanges();
+
+            if (next == Ksd.BLL.Enums.OrderStatus.Delivered)
+            {
+                try
+                {
+                    _mail.CreateAndSend(order);
+                }
+                catch (Exception ex)
+                {
+                    return "Договор записан, письмо не отправлено: " + ex.Message;
+                }
+            }
+
             return null;
         }
     }

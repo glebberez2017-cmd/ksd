@@ -19,6 +19,7 @@ namespace Ksd.BLL.DependencyInjection
             services.AddSingleton<OrderService>();
             services.AddSingleton<AdminService>();
             services.AddSingleton<ClientService>();
+            services.AddSingleton<ContractMailService>();
             services.AddSingleton<IDistanceService, NominatimDistanceService>();
             return services;
         }

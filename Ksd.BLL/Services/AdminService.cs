@@ -31,21 +31,29 @@ namespace Ksd.BLL.Services
             _uow.SaveChanges();
         }
 
-        public List<CargoTypeDto> GetCargoTypes() { 
-        return _uow.CargoTypes.GetAll().Select(t=> new CargoTypeDto { 
-        Id = t.Id,
-        Name = t.Name,
-        Markup=t.Markup
-        }).ToList();
+        public List<CargoTypeDto> GetCargoTypes()
+        {
+            return _uow.CargoTypes.GetAll().Select(t => new CargoTypeDto
+            {
+                Id = t.Id,
+                Name = t.Name,
+                Markup = t.Markup,
+                PayCoefficient = t.PayCoefficient
+            }).ToList();
         }
 
-        public void AddCargoType(string name, decimal markup)
+        public void AddCargoType(string name, decimal markup, decimal coefficient)
         {
-            _uow.CargoTypes.Add(new CargoType { Name = name, Markup = markup });
+            _uow.CargoTypes.Add(new CargoType
+            {
+                Name = name,
+                Markup = markup,
+                PayCoefficient = coefficient
+            });
             _uow.SaveChanges();
         }
 
-        public void UpdateCargoType(short id, string name, decimal markup)
+        public void UpdateCargoType(short id, string name, decimal markup, decimal coefficient)
         {
             var type = _uow.CargoTypes.GetById(id);
             if (type == null)
@@ -55,6 +63,7 @@ namespace Ksd.BLL.Services
 
             type.Name = name;
             type.Markup = markup;
+            type.PayCoefficient = coefficient;
             _uow.SaveChanges();
         }
 
@@ -88,7 +97,7 @@ namespace Ksd.BLL.Services
                 return "Такой логин уже есть";
             }
 
-            var dbRole = _uow.Roles.GetByCode(StatusMap.ToCode(role));
+            var dbRole = _uow.Roles.GetByCode(StatusMap.ToRoleCode(role));
             if (dbRole == null)
             {
                 return "Роль не найдена";
@@ -203,7 +212,7 @@ namespace Ksd.BLL.Services
 
             var rows = orders.Select(o =>
             {
-                var count = o.Lines.Count;
+                var count = o.Lines.Sum(l => l.Quantity);
                 var coef = o.Lines.Count == 0 ? 1m : o.Lines.Max(l => l.CargoType.PayCoefficient);
                 var pay = count * cargoRate * coef + o.DistanceKm * kmRate;
                 return new PayrollRowDto
@@ -223,6 +232,44 @@ namespace Ksd.BLL.Services
                 CourierName = courier?.User.Fullname ?? "",
                 Rows = rows
             };
+        }
+
+        public List<StaffDto> GetStaff()
+        {
+            return _uow.Users.GetAll()
+                .Where(u => u.Role.Code == StatusMap.ToRoleCode(UserRole.Courier)
+                         || u.Role.Code == StatusMap.ToRoleCode(UserRole.Operator))
+                .Select(u => new StaffDto
+                {
+                    Id = u.Id,
+                    Login = u.Login,
+                    FullName = u.Fullname,
+                    Role = StatusMap.ToRole(u.Role.Code),
+                    Phone = u.Courier?.Phone ?? ""
+                })
+                .ToList();
+        }
+
+        public void UpdateStaff(long id, string name, string phone, string? password)
+        {
+            var user = _uow.Users.GetById(id);
+            if (user == null)
+            {
+                return;
+            }
+
+            user.Fullname = name.Trim();
+            if (!string.IsNullOrWhiteSpace(password))
+            {
+                user.Password = password;
+            }
+
+            if (user.Courier != null)
+            {
+                user.Courier.Phone = phone.Trim();
+            }
+
+            _uow.SaveChanges();
         }
     }
 }
